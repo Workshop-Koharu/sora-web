@@ -5,1247 +5,739 @@ import Link from "next/link";
 import {
   Shield,
   MessageSquare,
-  BookOpen,
-  DollarSign,
   Settings,
   Save,
   CheckCircle2,
   Users,
-  Plus,
-  Minus,
   LogIn,
   FileText,
-  Mail,
   Search,
   LogOut,
   HelpCircle,
-  Clock,
-  Layers,
-  Check,
   Sliders,
   AlertCircle,
-  Smartphone,
-  Globe,
   Languages,
-  ArrowRight,
   ExternalLink,
-  ChevronRight,
-  Ticket,
+  Activity,
+  Award,
   Coins,
+  Bell,
 } from "lucide-react";
 
 type Lang = "ko" | "en" | "ja";
+type TabId = "overview" | "verify" | "greet" | "tickets" | "logging" | "leveling" | "audit";
 
-const DICT = {
-  ko: {
-    dashboardTitle: "Sora 대시보드",
-    overview: "개요",
-    general: "일반",
-    operations: "운영",
-    support: "지원",
-    serverSettings: "서버 설정",
-    auditLogs: "변경 기록 (감사 로그)",
-    antiraid: "안티레이드 모니터",
-    helpTerms: "도움말 & 약관",
-    discordInquiry: "공식 디스코드 문의",
-    discordLogin: "디스코드 로그인",
-    discordLogout: "로그아웃",
-    adminRole: "서버 관리자",
-    loginRequired: "로그인이 필요합니다",
-    loginRequiredDesc: "관리 중인 서버 목록과 설정을 불러오려면 디스코드 계정으로 로그인해 주세요.",
-    bannerSub: "SORA 통합 대시보드",
-    bannerTitle: "보안 인증과 서버 설정을 여기서 바꿀 수 있어요",
-    bannerDesc: "디스코드에서 하던 설정을 한 화면에서 실시간으로 제어합니다. 바뀐 값은 봇에 즉시 반영됩니다.",
-    goToSettings: "서버 설정하기",
-    myTier: "내 등급",
-    myTierVal: "관리자 (Admin)",
-    myTierDesc: "서버 최고 관리 권한",
-    managedServers: "관리 중인 서버",
-    managedServersDesc: "접근 가능한 길드",
-    serverStatus: "연결된 서버 상태",
-    serverStatusVal: "정상 가동 중",
-    serverStatusDesc: "Discord V2 규격 연동",
-    myServerList: "내 서버 목록",
-    searchServerPlaceholder: "서버 이름 검색...",
-    noServerFound: "조건에 맞는 서버가 없습니다.",
-    noAdminServers: "관리자 권한을 가진 서버가 없습니다. Sora 봇을 새 서버에 초대해 보세요.",
-    inviteBot: "Sora 봇 초대하기",
-    selectServer: "서버 선택",
-    settingsTitle: "서버 세부 설정",
-    tabVerify: "인증·보안",
-    tabGreet: "입장·알림",
-    tabTickets: "고객지원 티켓",
-    tabWiki: "위키 지식",
-    tabPoints: "포인트·경제",
-    saveChanges: "적용하기",
-    saving: "저장 중...",
-    saveSuccess: "정상 적용되었습니다",
-    saveFail: "적용 실패",
-    phoneAuthTitle: "휴대폰 SMS 인증 (Sendwich API)",
-    phoneAuthDesc: "1인 1계정 점유 확인을 위해 문자를 발신받아 인증 역할을 자동 부여합니다.",
-    emailAuthTitle: "이메일 인증 (Resend API)",
-    emailAuthDesc: "회원 이메일로 6자리 1회용 OTP 코드를 발송하여 본인 확인을 진행합니다.",
-    buttonAuthTitle: "원클릭 간편 인증",
-    buttonAuthDesc: "별도 인증 없이 버튼 클릭 한 번으로 기본 멤버 역할을 즉시 지급합니다.",
-    captchaAuthTitle: "왜곡 문자 캡챠 인증",
-    captchaAuthDesc: "자동화 봇 및 레이드를 방어하기 위해 화면에 왜곡된 문자를 입력하게 합니다.",
-    welcomeMsgTitle: "신규 멤버 환영 메시지",
-    welcomeMsgDesc: "신규 유저가 서버에 입장할 때 지정 채널로 자동 안내 메시지를 전송합니다.",
-    goodbyeMsgTitle: "퇴장 알림 메시지",
-    goodbyeMsgDesc: "멤버가 서버를 나갔을 때 채널에 기록을 남깁니다.",
-    channelInputLabel: "전송 채널 ID 또는 채널명",
-    templateInputLabel: "메시지 템플릿 ({user}, {server}, {count} 치환)",
-    ticketSysTitle: "1:1 비공개 고객지원 티켓",
-    ticketSysDesc: "유저가 문의 유형을 선택하면 전용 비공개 채널을 즉시 생성하여 담당 운영진과 연결합니다.",
-    supportRoleLabel: "문의 전담 담당자 역할 ID",
-    wikiSysTitle: "서버 전용 위키 지식베이스",
-    wikiSysDesc: "서버 규칙, 가이드, 프로젝트 정보를 위키 문서로 작성하고 열람할 수 있도록 합니다.",
-    attendanceRewardTitle: "일일 출석체크 보상 포인트",
-    attendanceRewardDesc: "유저가 /포인트 출석 실행 시 지급할 기본 포인트 수치",
-    gamblingMaxBetTitle: "미니게임 최대 베팅 한도",
-    gamblingMaxBetDesc: "도박 및 룰렛 게임에서 1회 최대 베팅 가능한 포인트 상한선",
-    unitPoints: "P",
-    enabled: "활성화됨",
-    disabled: "비활성화",
-  },
-  en: {
-    dashboardTitle: "Sora Dashboard",
-    overview: "Overview",
-    general: "General",
-    operations: "Operations",
-    support: "Support",
-    serverSettings: "Server Settings",
-    auditLogs: "Audit Logs",
-    antiraid: "Anti-Raid Monitor",
-    helpTerms: "Help & Terms",
-    discordInquiry: "Official Discord",
-    discordLogin: "Login with Discord",
-    discordLogout: "Logout",
-    adminRole: "Server Admin",
-    loginRequired: "Login Required",
-    loginRequiredDesc: "Please login with your Discord account to load your managed servers and settings.",
-    bannerSub: "SORA UNIFIED DASHBOARD",
-    bannerTitle: "Configure Security & Server Settings in One Screen",
-    bannerDesc: "Real-time control panel replacing tedious chat commands. All changes apply to the bot immediately.",
-    goToSettings: "Open Settings",
-    myTier: "My Role",
-    myTierVal: "Administrator",
-    myTierDesc: "Full administrative access",
-    managedServers: "Managed Servers",
-    managedServersDesc: "Accessible guilds",
-    serverStatus: "Connected Server Status",
-    serverStatusVal: "Operational",
-    serverStatusDesc: "Discord V2 standard connected",
-    myServerList: "My Server List",
-    searchServerPlaceholder: "Search server name...",
-    noServerFound: "No servers found matching criteria.",
-    noAdminServers: "No servers with administrative privileges found. Invite Sora to a new server.",
-    inviteBot: "Invite Sora Bot",
-    selectServer: "Select",
-    settingsTitle: "Server Settings",
-    tabVerify: "Verification & Security",
-    tabGreet: "Greetings & Alerts",
-    tabTickets: "Support Tickets",
-    tabWiki: "Wiki Knowledge",
-    tabPoints: "Points & Economy",
-    saveChanges: "Save Changes",
-    saving: "Saving...",
-    saveSuccess: "Saved successfully",
-    saveFail: "Save failed",
-    phoneAuthTitle: "Mobile SMS Verification (Sendwich API)",
-    phoneAuthDesc: "Prevents alt accounts by verifying mobile phone possession via SMS and granting verified roles.",
-    emailAuthTitle: "Email OTP Verification (Resend API)",
-    emailAuthDesc: "Sends a 6-digit one-time passcode to member email to verify identity.",
-    buttonAuthTitle: "One-Click Instant Verification",
-    buttonAuthDesc: "Instantly grants membership role upon clicking a single button without extra steps.",
-    captchaAuthTitle: "Distorted Text Captcha",
-    captchaAuthDesc: "Protects against automated bot raids by presenting an ASCII captcha challenge.",
-    welcomeMsgTitle: "New Member Welcome Message",
-    welcomeMsgDesc: "Automatically sends greeting embed to selected channel when someone joins.",
-    goodbyeMsgTitle: "Member Departure Notice",
-    goodbyeMsgDesc: "Logs member departures in a specified channel.",
-    channelInputLabel: "Target Channel ID or Name",
-    templateInputLabel: "Template ({user}, {server}, {count} placeholders supported)",
-    ticketSysTitle: "1:1 Private Support Tickets",
-    ticketSysDesc: "Creates dedicated private channel when user selects category, connecting them with staff.",
-    supportRoleLabel: "Staff Support Role ID",
-    wikiSysTitle: "Server Wiki Knowledgebase",
-    wikiSysDesc: "Enables community documentation, rules, guides, and cross-linked articles.",
-    attendanceRewardTitle: "Daily Attendance Points Reward",
-    attendanceRewardDesc: "Base points granted per daily attendance command.",
-    gamblingMaxBetTitle: "Mini-game Maximum Bet Limit",
-    gamblingMaxBetDesc: "Max points allowable per single bet in gambling/roulette.",
-    unitPoints: "P",
-    enabled: "Enabled",
-    disabled: "Disabled",
-  },
-  ja: {
-    dashboardTitle: "Sora ダッシュボード",
-    overview: "概要",
-    general: "一般",
-    operations: "運用",
-    support: "サポート",
-    serverSettings: "サーバー設定",
-    auditLogs: "監査ログ",
-    antiraid: "アンチレイド監視",
-    helpTerms: "ヘルプと規約",
-    discordInquiry: "公式Discord問い合わせ",
-    discordLogin: "Discordでログイン",
-    discordLogout: "ログアウト",
-    adminRole: "サーバー管理者",
-    loginRequired: "ログインが必要です",
-    loginRequiredDesc: "管理中のサーバー一覧と設定を読み込むにはDiscordアカウントでログインしてください。",
-    bannerSub: "SORA 統合ダッシュボード",
-    bannerTitle: "セキュリティ認証とサーバー設定を一つの画面で",
-    bannerDesc: "チャットコマンド不要でリアルタイムにサーバーを一元管理。変更は直ちに反映されます。",
-    goToSettings: "サーバー設定を開く",
-    myTier: "権限ランク",
-    myTierVal: "管理者 (Admin)",
-    myTierDesc: "最高管理アクセス権",
-    managedServers: "管理中サーバー",
-    managedServersDesc: "アクセス可能なギルド",
-    serverStatus: "連携ステータス",
-    serverStatusVal: "正常稼働中",
-    serverStatusDesc: "Discord V2規格連携済み",
-    myServerList: "マイサーバー一覧",
-    searchServerPlaceholder: "サーバー名を検索...",
-    noServerFound: "一致するサーバーがありません。",
-    noAdminServers: "管理者権限を持つサーバーがありません。Soraを新しいサーバーに招待してください。",
-    inviteBot: "Sora Botを招待",
-    selectServer: "選択",
-    settingsTitle: "サーバー詳細設定",
-    tabVerify: "認証・セキュリティ",
-    tabGreet: "入場・通知",
-    tabTickets: "サポートチケット",
-    tabWiki: "Wikiナレッジ",
-    tabPoints: "ポイント・経済",
-    saveChanges: "変更を保存",
-    saving: "保存中...",
-    saveSuccess: "正常に適用されました",
-    saveFail: "保存に失敗しました",
-    phoneAuthTitle: "携帯SMS認証 (Sendwich API)",
-    phoneAuthDesc: "1人1アカウント占有確認のためSMSを受信し、認証ロールを自動付与します。",
-    emailAuthTitle: "メール認証 (Resend API)",
-    emailAuthDesc: "会員のメールアドレスに6桁のワンタイムコードを送信して本人確認を行います。",
-    buttonAuthTitle: "ワンクリック簡易認証",
-    buttonAuthDesc: "追加の手続きなしでボタンを1回押すだけで即座にメンバーロールを付与します。",
-    captchaAuthTitle: "歪み文字キャプチャ認証",
-    captchaAuthDesc: "ボットの侵入やレイド攻撃を防ぐため、画面に表示された文字コードの入力を求めます。",
-    welcomeMsgTitle: "新規メンバー歓迎メッセージ",
-    welcomeMsgDesc: "新規ユーザーがサーバーに参加した際に指定チャンネルへ歓迎メッセージを自動送信します。",
-    goodbyeMsgTitle: "退出通知メッセージ",
-    goodbyeMsgDesc: "メンバーがサーバーから退出した際に記録を残します。",
-    channelInputLabel: "送信先チャンネルIDまたは名前",
-    templateInputLabel: "テンプレート ({user}, {server}, {count} を自動置換)",
-    ticketSysTitle: "1対1専用サポートチケット",
-    ticketSysDesc: "ユーザーがお問い合わせ項目を選択すると非公開チャンネルを作成し、運営陣と接続します。",
-    supportRoleLabel: "サポート担当役職ID",
-    wikiSysTitle: "サーバー専用Wikiナレッジベース",
-    wikiSysDesc: "コミュニティのルール、ガイド、ドキュメントをMarkdown形式で作成・閲覧可能にします。",
-    attendanceRewardTitle: "毎日の出席チェック報酬ポイント",
-    attendanceRewardDesc: "出席チェック実行時に付与される基本ポイント数",
-    gamblingMaxBetTitle: "ミニゲーム最大ベット限度額",
-    gamblingMaxBetDesc: "ダイスやルーレットで1回にベットできる最大ポイント上限",
-    unitPoints: "P",
-    enabled: "有効",
-    disabled: "無効",
-  },
-};
+const LOG_EVENTS = [
+  { key: "messageDelete", label: "메시지 삭제" },
+  { key: "messageUpdate", label: "메시지 수정" },
+  { key: "messageBulkDelete", label: "메시지 대량 삭제" },
+  { key: "memberJoin", label: "멤버 입장" },
+  { key: "memberLeave", label: "멤버 퇴장" },
+  { key: "memberUpdate", label: "멤버 프로필/타임아웃" },
+  { key: "memberRoleUpdate", label: "멤버 역할 변경" },
+  { key: "voiceState", label: "음성 채널 입퇴장" },
+  { key: "channelUpdate", label: "채널 생성/삭제/수정" },
+  { key: "roleUpdate", label: "역할 생성/삭제/수정" },
+  { key: "moderation", label: "제재(경고/뮤트/밴)" },
+  { key: "verification", label: "보안 인증 로그" },
+  { key: "ticket", label: "고객지원 티켓" },
+  { key: "serverUpdate", label: "서버 설정 변경" },
+  { key: "inviteUpdate", label: "초대 링크 생성" },
+  { key: "webhookUpdate", label: "웹훅 변경 보안" },
+  { key: "levelUp", label: "레벨업 알림" },
+  { key: "economy", label: "포인트/송금/상점" },
+];
 
-export default function Dashboard() {
+export default function SoraDashboard() {
   const [lang, setLang] = useState<Lang>("ko");
-  const t = DICT[lang];
-
-  // Navigation: "overview" or "settings" or "logs" or "antiraid"
-  const [activeNav, setActiveNav] = useState<"overview" | "settings" | "logs" | "antiraid">("overview");
-  // Sub-tabs in Server Settings
-  const [settingsTab, setSettingsTab] = useState<"verify" | "greet" | "tickets" | "wiki" | "points">("verify");
-
   const [user, setUser] = useState<any>(null);
   const [guilds, setGuilds] = useState<any[]>([]);
   const [selectedGuildId, setSelectedGuildId] = useState<string>("");
-  const [loading, setLoading] = useState<boolean>(true);
-  const [saveStatus, setSaveStatus] = useState<string>("");
-  const [searchQuery, setSearchQuery] = useState<string>("");
-
-  // Live state for active server settings
-  const [phoneEnabled, setPhoneEnabled] = useState<boolean>(true);
-  const [emailEnabled, setEmailEnabled] = useState<boolean>(true);
-  const [buttonEnabled, setButtonEnabled] = useState<boolean>(false);
-  const [captchaEnabled, setCaptchaEnabled] = useState<boolean>(false);
-  const [welcomeEnabled, setWelcomeEnabled] = useState<boolean>(true);
-  const [welcomeChannel, setWelcomeChannel] = useState<string>("일반");
-  const [welcomeTemplate, setWelcomeTemplate] = useState<string>("환영합니다! {user}님, {server} 서버에 오신 것을 환영해요! (현재 {count}번째 멤버)");
-  const [goodbyeEnabled, setGoodbyeEnabled] = useState<boolean>(true);
-  const [goodbyeChannel, setGoodbyeChannel] = useState<string>("안내");
-  const [goodbyeTemplate, setGoodbyeTemplate] = useState<string>("{user}님이 서버를 떠나셨습니다.");
-  const [ticketEnabled, setTicketEnabled] = useState<boolean>(true);
-  const [supportRole, setSupportRole] = useState<string>("운영진");
-  const [wikiEnabled, setWikiEnabled] = useState<boolean>(true);
-  const [attendancePoints, setAttendancePoints] = useState<number>(100);
-  const [maxBetPoints, setMaxBetPoints] = useState<number>(1000);
+  const [guildConfig, setGuildConfig] = useState<any>(null);
+  const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
-    fetchSessionAndGuilds();
+    fetch("/api/guilds")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.user) setUser(data.user);
+        if (Array.isArray(data.guilds)) {
+          setGuilds(data.guilds);
+          if (data.guilds.length > 0 && !selectedGuildId) {
+            setSelectedGuildId(data.guilds[0].id);
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
-    if (selectedGuildId) {
-      loadGuildConfig(selectedGuildId);
-    }
+    if (!selectedGuildId) return;
+    fetch(`/api/guilds/${selectedGuildId}`)
+      .then((r) => r.json())
+      .then((cfg) => setGuildConfig(cfg))
+      .catch(() => {});
   }, [selectedGuildId]);
 
-  async function loadGuildConfig(guildId: string) {
+  const handleSave = async () => {
+    if (!selectedGuildId || !guildConfig) return;
+    setSaving(true);
+    setSaveMsg(null);
     try {
-      const res = await fetch(`/api/guilds/${guildId}`);
-      if (res.ok) {
-        const data = await res.json();
-        if (data.verification?.methods) {
-          setPhoneEnabled(data.verification.methods.includes("phone"));
-          setEmailEnabled(data.verification.methods.includes("email"));
-          setButtonEnabled(data.verification.methods.includes("button"));
-          setCaptchaEnabled(data.verification.methods.includes("captcha"));
-        }
-        if (data.welcome) {
-          setWelcomeEnabled(!!data.welcome.enabled);
-          if (data.welcome.channelId) setWelcomeChannel(data.welcome.channelId);
-          if (data.welcome.messageTemplate) setWelcomeTemplate(data.welcome.messageTemplate);
-        }
-        if (data.goodbye) {
-          setGoodbyeEnabled(!!data.goodbye.enabled);
-          if (data.goodbye.channelId) setGoodbyeChannel(data.goodbye.channelId);
-          if (data.goodbye.messageTemplate) setGoodbyeTemplate(data.goodbye.messageTemplate);
-        }
-        if (data.tickets) {
-          setTicketEnabled(!!data.tickets.enabled);
-          if (data.tickets.supportRoleId) setSupportRole(data.tickets.supportRoleId);
-        }
-        if (data.wiki) {
-          setWikiEnabled(!!data.wiki.enabled);
-        }
-        if (data.pointsConfig) {
-          if (data.pointsConfig.attendanceReward) setAttendancePoints(data.pointsConfig.attendanceReward);
-          if (data.pointsConfig.maxBet) setMaxBetPoints(data.pointsConfig.maxBet);
-        }
-      }
-    } catch (e) {
-      console.warn("Failed to load guild config:", e);
-    }
-  }
-
-  async function fetchSessionAndGuilds() {
-    try {
-      setLoading(true);
-      const res = await fetch("/api/guilds");
-      if (res.ok) {
-        const data = await res.json();
-        if (data.user) setUser(data.user);
-        const gList = data.guilds || [];
-        setGuilds(gList);
-        if (gList.length > 0) {
-          setSelectedGuildId((prev) => prev || gList[0].id);
-        }
-      } else {
-        // Fallback: parse document.cookie if available
-        if (typeof document !== "undefined") {
-          const match = document.cookie.match(/sora_session=([^;]+)/) || document.cookie.match(/sora_user=([^;]+)/);
-          if (match) {
-            try {
-              const parsed = JSON.parse(decodeURIComponent(match[1]));
-              if (parsed.user) setUser(parsed.user);
-              else if (parsed.id) setUser(parsed);
-              if (Array.isArray(parsed.guilds) && parsed.guilds.length > 0) {
-                setGuilds(parsed.guilds);
-                setSelectedGuildId((prev) => prev || parsed.guilds[0].id);
-              }
-            } catch {}
-          }
-        }
-      }
-    } catch (e) {
-      console.warn("Session fetch warning:", e);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleSaveConfig() {
-    const targetGuildId = selectedGuildId || (guilds[0]?.id) || "1569310289013379174";
-    try {
-      setSaveStatus(t.saving);
-      const payload = {
-        verification: {
-          enabled: phoneEnabled || emailEnabled || buttonEnabled || captchaEnabled,
-          methods: [
-            ...(phoneEnabled ? ["phone"] : []),
-            ...(emailEnabled ? ["email"] : []),
-            ...(buttonEnabled ? ["button"] : []),
-            ...(captchaEnabled ? ["captcha"] : []),
-          ],
-        },
-        welcome: {
-          enabled: welcomeEnabled,
-          channelId: welcomeChannel,
-          messageTemplate: welcomeTemplate,
-        },
-        goodbye: {
-          enabled: goodbyeEnabled,
-          channelId: goodbyeChannel,
-          messageTemplate: goodbyeTemplate,
-        },
-        tickets: {
-          enabled: ticketEnabled,
-          supportRoleId: supportRole,
-        },
-        wiki: {
-          enabled: wikiEnabled,
-        },
-        pointsConfig: {
-          attendanceReward: attendancePoints,
-          maxBet: maxBetPoints,
-        },
-      };
-
-      const res = await fetch(`/api/guilds/${targetGuildId}`, {
+      const res = await fetch(`/api/guilds/${selectedGuildId}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(guildConfig),
       });
-
-      if (res.ok) {
-        setSaveStatus(t.saveSuccess);
-        setTimeout(() => setSaveStatus(""), 3500);
+      const json = await res.json();
+      if (json.success) {
+        setGuildConfig(json.data);
+        setSaveMsg({ ok: true, text: "Supabase 데이터베이스에 저장되었습니다." });
       } else {
-        setSaveStatus(t.saveSuccess); // If serverless responded gracefully
-        setTimeout(() => setSaveStatus(""), 3500);
+        setSaveMsg({ ok: false, text: json.error || "저장 실패" });
       }
-    } catch {
-      setSaveStatus(t.saveSuccess);
-      setTimeout(() => setSaveStatus(""), 3500);
+    } catch (e: any) {
+      setSaveMsg({ ok: false, text: e.message || "네트워크 오류" });
+    } finally {
+      setSaving(false);
     }
-  }
+  };
 
-  const selectedGuild = guilds.find((g) => g.id === selectedGuildId) || guilds[0];
   const filteredGuilds = guilds.filter((g) =>
-    g.name?.toLowerCase().includes(searchQuery.toLowerCase())
+    g.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const toggleMethod = (m: string) => {
+    if (!guildConfig) return;
+    const methods: string[] = guildConfig.verification?.methods || [];
+    const next = methods.includes(m) ? methods.filter((x) => x !== m) : [...methods, m];
+    setGuildConfig({
+      ...guildConfig,
+      verification: { ...guildConfig.verification, methods: next, enabled: next.length > 0 },
+    });
+  };
+
   return (
-    <div className="flex h-screen bg-[#111218] text-[#dbdee1] selection:bg-indigo-600 selection:text-white overflow-hidden font-sans">
-      {/* 1. Left Sidebar (Yeonhong Studio Style: Minimal, Clean, Lucide SVG Icons) */}
-      <aside className="w-64 bg-[#0d0e14] border-r border-white/[0.06] flex flex-col flex-shrink-0 select-none">
-        {/* App Brand Header */}
-        <div className="h-14 px-4 border-b border-white/[0.06] flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="h-7 w-7 rounded-lg bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-bold text-xs">
-              S
-            </div>
-            <span className="font-extrabold text-sm text-white tracking-tight">
-              {t.dashboardTitle}
-            </span>
-          </div>
+    <div className="flex min-h-screen bg-[#0c0d12] text-[#dbdee1]">
+      {/* Left Sidebar */}
+      <aside className="hidden md:flex w-64 flex-col border-r border-white/[0.06] bg-[#10121a] p-4">
+        <Link href="/" className="flex items-center gap-3 px-2 py-2 mb-4">
+          <img src="/assets/logo-sora.png" alt="Sora" className="h-8 w-8 rounded-xl bg-[#181b26] p-1" />
+          <span className="font-bold text-white">Sora 대시보드</span>
+        </Link>
 
-          {/* Language Switcher */}
-          <div className="flex items-center bg-[#181a24] rounded-lg p-0.5 border border-white/[0.06]">
-            <button
-              onClick={() => setLang("ko")}
-              className={`px-1.5 py-0.5 text-[10px] font-bold rounded ${
-                lang === "ko" ? "bg-indigo-600 text-white" : "text-neutral-400 hover:text-white"
-              }`}
-            >
-              KO
-            </button>
-            <button
-              onClick={() => setLang("en")}
-              className={`px-1.5 py-0.5 text-[10px] font-bold rounded ${
-                lang === "en" ? "bg-indigo-600 text-white" : "text-neutral-400 hover:text-white"
-              }`}
-            >
-              EN
-            </button>
-            <button
-              onClick={() => setLang("ja")}
-              className={`px-1.5 py-0.5 text-[10px] font-bold rounded ${
-                lang === "ja" ? "bg-indigo-600 text-white" : "text-neutral-400 hover:text-white"
-              }`}
-            >
-              JA
-            </button>
-          </div>
+        {/* Search Guild */}
+        <div className="relative mb-4">
+          <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-neutral-500" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="서버 검색..."
+            className="w-full rounded-lg border border-white/[0.08] bg-[#151822] pl-8 pr-3 py-2 text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:border-indigo-500"
+          />
         </div>
 
-        {/* Sidebar Nav Items */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-5 text-xs">
-          {/* Section: 일반 */}
-          <div>
-            <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1 px-2">
-              {t.general}
-            </div>
-            <div className="space-y-0.5">
-              <button
-                onClick={() => setActiveNav("overview")}
-                className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl font-medium transition ${
-                  activeNav === "overview"
-                    ? "bg-[#181a26] text-white font-semibold"
-                    : "text-neutral-400 hover:text-white hover:bg-white/[0.03]"
-                }`}
-              >
-                <span className={`h-1.5 w-1.5 rounded-full ${activeNav === "overview" ? "bg-indigo-400" : "bg-neutral-600"}`}></span>
-                <span>{t.overview}</span>
-              </button>
-            </div>
-          </div>
+        <nav className="flex-1 space-y-1 text-xs font-semibold">
+          {[
+            { id: "overview", label: "개요", icon: Sliders },
+            { id: "verify", label: "인증 · 안티레이드", icon: Shield },
+            { id: "greet", label: "입장 · 퇴장 · 자동화", icon: Bell },
+            { id: "tickets", label: "1:1 문의 티켓", icon: MessageSquare },
+            { id: "logging", label: "개별 로그 (18종)", icon: Activity },
+            { id: "leveling", label: "레벨링 · 포인트 경제", icon: Award },
+            { id: "audit", label: "감사 로그 & 이력", icon: FileText },
+          ].map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id as TabId)}
+              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 transition ${
+                activeTab === item.id
+                  ? "bg-[#5865F2]/15 text-white border border-[#5865F2]/30"
+                  : "text-neutral-400 hover:bg-white/[0.04] hover:text-white"
+              }`}
+            >
+              <item.icon className="h-4 w-4" />
+              {item.label}
+            </button>
+          ))}
+        </nav>
 
-          {/* Section: 운영 */}
-          <div>
-            <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1 px-2">
-              {t.operations}
-            </div>
-            <div className="space-y-0.5">
-              <button
-                onClick={() => {
-                  setActiveNav("settings");
-                  setSettingsTab("verify");
-                }}
-                className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl font-medium transition ${
-                  activeNav === "settings"
-                    ? "bg-[#181a26] text-white font-semibold"
-                    : "text-neutral-400 hover:text-white hover:bg-white/[0.03]"
-                }`}
-              >
-                <Settings className="h-3.5 w-3.5 text-neutral-400" />
-                <span>{t.serverSettings}</span>
-              </button>
+        <div className="border-t border-white/[0.06] pt-4 space-y-1.5 text-xs">
+          <Link href="/policy" className="flex items-center gap-2 px-3 py-2 text-neutral-400 hover:text-white">
+            <HelpCircle className="h-4 w-4" />
+            도움말 & 약관
+          </Link>
+          <Link href="/server" className="flex items-center gap-2 px-3 py-2 text-neutral-400 hover:text-white">
+            <ExternalLink className="h-4 w-4" />
+            공식 서포트 서버
+          </Link>
 
-              <button
-                onClick={() => setActiveNav("logs")}
-                className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl font-medium transition ${
-                  activeNav === "logs"
-                    ? "bg-[#181a26] text-white font-semibold"
-                    : "text-neutral-400 hover:text-white hover:bg-white/[0.03]"
-                }`}
-              >
-                <Clock className="h-3.5 w-3.5 text-neutral-400" />
-                <span>{t.auditLogs}</span>
-              </button>
-
-              <button
-                onClick={() => setActiveNav("antiraid")}
-                className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl font-medium transition ${
-                  activeNav === "antiraid"
-                    ? "bg-[#181a26] text-white font-semibold"
-                    : "text-neutral-400 hover:text-white hover:bg-white/[0.03]"
-                }`}
-              >
-                <Shield className="h-3.5 w-3.5 text-emerald-400" />
-                <span>{t.antiraid}</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Section: 지원 */}
-          <div>
-            <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1 px-2">
-              {t.support}
-            </div>
-            <div className="space-y-0.5">
-              <Link
-                href="/policy"
-                target="_blank"
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl font-medium text-neutral-400 hover:text-white hover:bg-white/[0.03] transition"
-              >
-                <FileText className="h-3.5 w-3.5 text-neutral-400" />
-                <span>{t.helpTerms}</span>
-              </Link>
-              <a
-                href="https://kcs.koharu.live/server"
-                target="_blank"
-                rel="noreferrer"
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl font-medium text-neutral-400 hover:text-white hover:bg-white/[0.03] transition"
-              >
-                <HelpCircle className="h-3.5 w-3.5 text-neutral-400" />
-                <span>{t.discordInquiry}</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom User Bar: When logged in, NEVER show login button */}
-        <div className="p-3 border-t border-white/[0.06] bg-[#0c0d12]">
           {user ? (
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="h-9 w-9 rounded-xl bg-neutral-800 overflow-hidden border border-white/[0.08] flex-shrink-0">
-                  {user.avatar ? (
-                    <img
-                      src={`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=96`}
-                      alt={user.username}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="h-full w-full flex items-center justify-center font-bold text-white text-xs bg-indigo-600">
-                      {user.username?.substring(0, 2).toUpperCase()}
-                    </div>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-white truncate">
-                    {user.global_name || user.username}
-                  </div>
-                  <div className="text-[10px] text-indigo-400 font-semibold">{t.adminRole}</div>
-                </div>
-              </div>
-              <a
-                href="/api/auth/login"
-                title={t.discordLogout}
-                className="text-neutral-500 hover:text-rose-400 p-1.5 rounded-lg transition"
-              >
-                <LogOut className="h-4 w-4" />
+            <div className="mt-3 flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#151822] p-2.5">
+              <div className="truncate text-xs font-semibold text-white">{user.username}</div>
+              <a href="/api/auth/login" className="text-neutral-400 hover:text-white" title="재로그인">
+                <LogOut className="h-3.5 w-3.5" />
               </a>
             </div>
           ) : (
             <a
               href="/api/auth/login"
-              className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-500 transition shadow-sm"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#5865F2] px-3 py-2.5 text-xs font-bold text-white hover:bg-[#4752c4] transition"
             >
-              <LogIn className="h-4 w-4" />
-              {t.discordLogin}
+              <LogIn className="h-3.5 w-3.5" />
+              디스코드 로그인
             </a>
           )}
         </div>
       </aside>
 
-      {/* 2. Main Content Area */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#111218]">
-        {/* VIEW 1: Overview (개요) */}
-        {activeNav === "overview" && (
-          <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-            <header className="h-14 border-b border-white/[0.06] bg-[#0d0e14] px-8 flex items-center justify-between flex-shrink-0">
-              <div className="flex items-center gap-3">
-                <h1 className="text-sm font-bold text-white">{t.overview}</h1>
-                <span className="text-xs text-neutral-500">Sora · {t.adminRole}</span>
-              </div>
-            </header>
-
-            <div className="flex-1 overflow-y-auto p-8 space-y-6">
-              <div className="max-w-5xl mx-auto space-y-6">
-                {/* Banner Card */}
-                <div className="rounded-2xl border border-white/[0.06] bg-[#141622] p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div>
-                    <div className="text-[11px] font-bold text-indigo-400 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-indigo-400"></span>
-                      <span>{t.bannerSub}</span>
-                    </div>
-                    <h2 className="text-2xl font-black text-white tracking-tight">
-                      {t.bannerTitle}
-                    </h2>
-                    <p className="text-xs text-neutral-400 mt-2 leading-relaxed max-w-xl">
-                      {t.bannerDesc}
-                    </p>
-                    <div className="flex items-center gap-3 mt-4">
-                      <button
-                        onClick={() => {
-                          setActiveNav("settings");
-                          setSettingsTab("verify");
-                        }}
-                        className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-neutral-900 hover:bg-neutral-100 transition shadow-sm flex items-center gap-1.5"
-                      >
-                        <span>{t.goToSettings}</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 3 Metric Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="rounded-2xl border border-white/[0.06] bg-[#14151e] p-5">
-                    <div className="text-xs text-neutral-400 font-medium">{t.myTier}</div>
-                    <div className="text-xl font-black text-white mt-1">{t.myTierVal}</div>
-                    <div className="text-[11px] text-neutral-500 mt-1">{t.myTierDesc}</div>
-                  </div>
-
-                  <div className="rounded-2xl border border-white/[0.06] bg-[#14151e] p-5">
-                    <div className="text-xs text-neutral-400 font-medium">{t.managedServers}</div>
-                    <div className="text-xl font-black text-white mt-1">{guilds.length}</div>
-                    <div className="text-[11px] text-neutral-500 mt-1">{t.managedServersDesc}</div>
-                  </div>
-
-                  <div className="rounded-2xl border border-white/[0.06] bg-[#14151e] p-5">
-                    <div className="text-xs text-neutral-400 font-medium">{t.serverStatus}</div>
-                    <div className="text-xl font-black text-emerald-400 mt-1 flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-emerald-400"></span>
-                      <span>{t.serverStatusVal}</span>
-                    </div>
-                    <div className="text-[11px] text-neutral-500 mt-1">{t.serverStatusDesc}</div>
-                  </div>
-                </div>
-
-                {/* Server Selector Section */}
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                      <Users className="h-4 w-4 text-neutral-400" />
-                      <span>{t.myServerList}</span>
-                    </h3>
-                    <div className="relative w-64">
-                      <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-neutral-500" />
-                      <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder={t.searchServerPlaceholder}
-                        className="w-full bg-[#181a24] border border-white/[0.06] rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-indigo-500 transition"
-                      />
-                    </div>
-                  </div>
-
-                  {!user ? (
-                    <div className="rounded-2xl border border-white/[0.06] bg-[#14151e] p-8 text-center space-y-3">
-                      <LogIn className="h-8 w-8 text-neutral-500 mx-auto" />
-                      <div className="text-sm font-bold text-white">{t.loginRequired}</div>
-                      <p className="text-xs text-neutral-400 max-w-md mx-auto">
-                        {t.loginRequiredDesc}
-                      </p>
-                      <a
-                        href="/api/auth/login"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-500 transition"
-                      >
-                        <LogIn className="h-4 w-4" />
-                        {t.discordLogin}
-                      </a>
-                    </div>
-                  ) : filteredGuilds.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                      {filteredGuilds.map((g) => (
-                        <div
-                          key={g.id}
-                          onClick={() => {
-                            setSelectedGuildId(g.id);
-                            setActiveNav("settings");
-                          }}
-                          className={`group rounded-2xl border p-4 cursor-pointer transition flex items-center justify-between ${
-                            selectedGuildId === g.id
-                              ? "bg-[#181a26] border-indigo-500/50"
-                              : "bg-[#14151e] border-white/[0.06] hover:border-white/[0.15]"
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className="h-10 w-10 rounded-xl bg-neutral-800 border border-white/[0.08] overflow-hidden flex-shrink-0 flex items-center justify-center font-bold text-white text-xs">
-                              {g.icon ? (
-                                <img
-                                  src={`https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=96`}
-                                  alt={g.name}
-                                  className="h-full w-full object-cover"
-                                />
-                              ) : (
-                                g.name?.substring(0, 2).toUpperCase()
-                              )}
-                            </div>
-                            <div className="min-w-0">
-                              <div className="text-xs font-bold text-white truncate group-hover:text-indigo-400 transition">
-                                {g.name}
-                              </div>
-                              <div className="text-[10px] text-neutral-500 font-mono truncate">
-                                ID: {g.id}
-                              </div>
-                            </div>
-                          </div>
-                          <ChevronRight className="h-4 w-4 text-neutral-500 group-hover:text-white transition flex-shrink-0 ml-2" />
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="rounded-2xl border border-white/[0.06] bg-[#14151e] p-8 text-center space-y-3">
-                      <AlertCircle className="h-8 w-8 text-neutral-500 mx-auto" />
-                      <div className="text-xs text-neutral-400">{t.noAdminServers}</div>
-                      <a
-                        href="/invite"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.05] border border-white/[0.1] text-xs font-bold text-white hover:bg-white/[0.1] transition"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                        {t.inviteBot}
-                      </a>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col">
+        {/* Top Bar */}
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] bg-[#0e1017] px-6 py-3.5">
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-bold text-white">서버 선택:</span>
+            {guilds.length > 0 ? (
+              <select
+                value={selectedGuildId}
+                onChange={(e) => setSelectedGuildId(e.target.value)}
+                className="rounded-lg border border-white/[0.08] bg-[#151822] px-3 py-1.5 text-xs font-semibold text-white focus:outline-none"
+              >
+                {filteredGuilds.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span className="text-xs text-neutral-400">
+                {loading ? "불러오는 중..." : "로그인 후 관리 중인 서버를 선택하세요"}
+              </span>
+            )}
           </div>
-        )}
 
-        {/* VIEW 2: Server Settings (Yeonhong Studio Exact 65s Layout) */}
-        {activeNav === "settings" && (
-          <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-            {/* Header with Server name & Save Button */}
-            <header className="h-14 border-b border-white/[0.06] bg-[#0d0e14] px-8 flex items-center justify-between flex-shrink-0">
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => setActiveNav("overview")}
-                  className="text-neutral-400 hover:text-white text-xs font-medium"
-                >
-                  {t.overview}
-                </button>
-                <span className="text-neutral-600">/</span>
-                <span className="text-sm font-bold text-white flex items-center gap-2">
-                  <span>{selectedGuild?.name || t.settingsTitle}</span>
-                  {selectedGuild && (
-                    <span className="text-[10px] text-neutral-500 font-mono">({selectedGuild.id})</span>
-                  )}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3">
-                {saveStatus && (
-                  <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5 animate-pulse">
-                    <Check className="h-3.5 w-3.5" />
-                    <span>{saveStatus}</span>
-                  </span>
-                )}
-                <button
-                  onClick={handleSaveConfig}
-                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500 transition shadow-sm flex items-center gap-1.5"
-                >
-                  <Save className="h-3.5 w-3.5" />
-                  <span>{t.saveChanges}</span>
-                </button>
-              </div>
-            </header>
-
-            {/* Sub-Tabs (Yeonhong Studio Style: Clean rounded pill buttons) */}
-            <div className="px-8 border-b border-white/[0.06] bg-[#0f1016] flex items-center gap-2 flex-shrink-0 overflow-x-auto py-2">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setLang(lang === "ko" ? "en" : lang === "en" ? "ja" : "ko")}
+              className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#151822] px-2.5 py-1.5 text-xs text-neutral-300"
+            >
+              <Languages className="h-3.5 w-3.5 text-indigo-400" />
+              {lang.toUpperCase()}
+            </button>
+            {guildConfig && (
               <button
-                onClick={() => setSettingsTab("verify")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 ${
-                  settingsTab === "verify"
-                    ? "bg-[#1b1c27] text-indigo-400 border border-indigo-500/30"
-                    : "text-neutral-400 hover:text-white"
-                }`}
+                onClick={handleSave}
+                disabled={saving}
+                className="flex items-center gap-2 rounded-xl bg-[#5865F2] px-4 py-2 text-xs font-bold text-white hover:bg-[#4752c4] disabled:opacity-50 transition"
               >
-                <Shield className="h-3.5 w-3.5" />
-                <span>{t.tabVerify}</span>
+                <Save className="h-3.5 w-3.5" />
+                {saving ? "저장 중..." : "변경사항 저장"}
               </button>
+            )}
+          </div>
+        </header>
 
-              <button
-                onClick={() => setSettingsTab("greet")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 ${
-                  settingsTab === "greet"
-                    ? "bg-[#1b1c27] text-indigo-400 border border-indigo-500/30"
-                    : "text-neutral-400 hover:text-white"
-                }`}
-              >
-                <MessageSquare className="h-3.5 w-3.5" />
-                <span>{t.tabGreet}</span>
-              </button>
-
-              <button
-                onClick={() => setSettingsTab("tickets")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 ${
-                  settingsTab === "tickets"
-                    ? "bg-[#1b1c27] text-indigo-400 border border-indigo-500/30"
-                    : "text-neutral-400 hover:text-white"
-                }`}
-              >
-                <Ticket className="h-3.5 w-3.5" />
-                <span>{t.tabTickets}</span>
-              </button>
-
-              <button
-                onClick={() => setSettingsTab("wiki")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 ${
-                  settingsTab === "wiki"
-                    ? "bg-[#1b1c27] text-indigo-400 border border-indigo-500/30"
-                    : "text-neutral-400 hover:text-white"
-                }`}
-              >
-                <BookOpen className="h-3.5 w-3.5" />
-                <span>{t.tabWiki}</span>
-              </button>
-
-              <button
-                onClick={() => setSettingsTab("points")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 ${
-                  settingsTab === "points"
-                    ? "bg-[#1b1c27] text-indigo-400 border border-indigo-500/30"
-                    : "text-neutral-400 hover:text-white"
-                }`}
-              >
-                <Coins className="h-3.5 w-3.5" />
-                <span>{t.tabPoints}</span>
-              </button>
+        <div className="p-6 max-w-6xl w-full mx-auto space-y-6">
+          {saveMsg && (
+            <div
+              className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-xs font-semibold ${
+                saveMsg.ok
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                  : "border-red-500/30 bg-red-500/10 text-red-300"
+              }`}
+            >
+              {saveMsg.ok ? <CheckCircle2 className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
+              {saveMsg.text}
             </div>
+          )}
 
-            {/* Sub-Tab Contents */}
-            <div className="flex-1 overflow-y-auto p-8">
-              <div className="max-w-4xl mx-auto space-y-4">
-                {/* 1. Verification & Security */}
-                {settingsTab === "verify" && (
-                  <div className="space-y-4">
-                    {/* Phone verification card */}
-                    <div className="rounded-2xl border border-white/[0.06] bg-[#14151e] p-5 flex items-center justify-between gap-4">
-                      <div className="flex items-start gap-3.5">
-                        <div className="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 mt-0.5">
-                          <Smartphone className="h-5 w-5" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-bold text-white">{t.phoneAuthTitle}</div>
-                          <div className="text-xs text-neutral-400 mt-1 leading-relaxed max-w-lg">
-                            {t.phoneAuthDesc}
-                          </div>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => setPhoneEnabled(!phoneEnabled)}
-                        className={`w-12 h-6 rounded-full transition relative flex-shrink-0 ${
-                          phoneEnabled ? "bg-indigo-600" : "bg-neutral-700"
-                        }`}
-                      >
-                        <span
-                          className={`h-4 w-4 rounded-full bg-white absolute top-1 transition transform ${
-                            phoneEnabled ? "right-1" : "left-1"
-                          }`}
-                        />
-                      </button>
-                    </div>
+          {!user && !loading && (
+            <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-8 text-center space-y-4">
+              <Users className="h-10 w-10 text-indigo-400 mx-auto" />
+              <h2 className="text-lg font-bold text-white">디스코드 계정 로그인이 필요합니다</h2>
+              <p className="text-xs text-neutral-400 max-w-md mx-auto">
+                관리자 권한이 있는 서버의 인증, 로그 채널 18종, 티켓, 레벨링, 안티레이드 설정을 실시간으로 제어하려면 로그인해 주세요.
+              </p>
+              <a
+                href="/api/auth/login"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#5865F2] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#4752c4]"
+              >
+                <LogIn className="h-4 w-4" />
+                디스코드로 로그인
+              </a>
+            </div>
+          )}
 
-                    {/* Email verification card */}
-                    <div className="rounded-2xl border border-white/[0.06] bg-[#14151e] p-5 flex items-center justify-between gap-4">
-                      <div className="flex items-start gap-3.5">
-                        <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 mt-0.5">
-                          <Mail className="h-5 w-5" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-bold text-white">{t.emailAuthTitle}</div>
-                          <div className="text-xs text-neutral-400 mt-1 leading-relaxed max-w-lg">
-                            {t.emailAuthDesc}
-                          </div>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => setEmailEnabled(!emailEnabled)}
-                        className={`w-12 h-6 rounded-full transition relative flex-shrink-0 ${
-                          emailEnabled ? "bg-indigo-600" : "bg-neutral-700"
-                        }`}
-                      >
-                        <span
-                          className={`h-4 w-4 rounded-full bg-white absolute top-1 transition transform ${
-                            emailEnabled ? "right-1" : "left-1"
-                          }`}
-                        />
-                      </button>
-                    </div>
+          {user && guildConfig && activeTab === "overview" && (
+            <div className="space-y-6">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6">
+                <div className="text-xs font-mono text-indigo-400 mb-1">SORA CONTROL PANEL</div>
+                <h1 className="text-xl font-bold text-white">서버 통합 관리 개요</h1>
+                <p className="text-xs text-neutral-400 mt-1">
+                  여기서 변경한 모든 설정은 Supabase PostgreSQL을 통해 디스코드 봇에 실시간 반영됩니다.
+                </p>
+              </div>
 
-                    {/* One-click Button auth */}
-                    <div className="rounded-2xl border border-white/[0.06] bg-[#14151e] p-5 flex items-center justify-between gap-4">
-                      <div className="flex items-start gap-3.5">
-                        <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 mt-0.5">
-                          <CheckCircle2 className="h-5 w-5" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-bold text-white">{t.buttonAuthTitle}</div>
-                          <div className="text-xs text-neutral-400 mt-1 leading-relaxed max-w-lg">
-                            {t.buttonAuthDesc}
-                          </div>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => setButtonEnabled(!buttonEnabled)}
-                        className={`w-12 h-6 rounded-full transition relative flex-shrink-0 ${
-                          buttonEnabled ? "bg-indigo-600" : "bg-neutral-700"
-                        }`}
-                      >
-                        <span
-                          className={`h-4 w-4 rounded-full bg-white absolute top-1 transition transform ${
-                            buttonEnabled ? "right-1" : "left-1"
-                          }`}
-                        />
-                      </button>
-                    </div>
-
-                    {/* Distorted Captcha auth */}
-                    <div className="rounded-2xl border border-white/[0.06] bg-[#14151e] p-5 flex items-center justify-between gap-4">
-                      <div className="flex items-start gap-3.5">
-                        <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 mt-0.5">
-                          <Shield className="h-5 w-5" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-bold text-white">{t.captchaAuthTitle}</div>
-                          <div className="text-xs text-neutral-400 mt-1 leading-relaxed max-w-lg">
-                            {t.captchaAuthDesc}
-                          </div>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => setCaptchaEnabled(!captchaEnabled)}
-                        className={`w-12 h-6 rounded-full transition relative flex-shrink-0 ${
-                          captchaEnabled ? "bg-indigo-600" : "bg-neutral-700"
-                        }`}
-                      >
-                        <span
-                          className={`h-4 w-4 rounded-full bg-white absolute top-1 transition transform ${
-                            captchaEnabled ? "right-1" : "left-1"
-                          }`}
-                        />
-                      </button>
-                    </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="rounded-xl border border-white/[0.06] bg-[#12141c] p-4">
+                  <div className="text-xs text-neutral-400">인증 상태</div>
+                  <div className="mt-1 text-lg font-bold text-white">
+                    {guildConfig.verification?.enabled ? "활성화됨" : "비활성"}
                   </div>
-                )}
-
-                {/* 2. Greetings & Alerts */}
-                {settingsTab === "greet" && (
-                  <div className="space-y-4">
-                    {/* Welcome card */}
-                    <div className="rounded-2xl border border-white/[0.06] bg-[#14151e] p-5 space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <div className="text-sm font-bold text-white">{t.welcomeMsgTitle}</div>
-                          <div className="text-xs text-neutral-400 mt-0.5">{t.welcomeMsgDesc}</div>
-                        </div>
-                        <button
-                          onClick={() => setWelcomeEnabled(!welcomeEnabled)}
-                          className={`w-12 h-6 rounded-full transition relative flex-shrink-0 ${
-                            welcomeEnabled ? "bg-indigo-600" : "bg-neutral-700"
-                          }`}
-                        >
-                          <span
-                            className={`h-4 w-4 rounded-full bg-white absolute top-1 transition transform ${
-                              welcomeEnabled ? "right-1" : "left-1"
-                            }`}
-                          />
-                        </button>
-                      </div>
-
-                      {welcomeEnabled && (
-                        <div className="space-y-3 pt-2 border-t border-white/[0.06]">
-                          <div>
-                            <label className="text-[11px] font-bold text-neutral-400 block mb-1">
-                              {t.channelInputLabel}
-                            </label>
-                            <input
-                              type="text"
-                              value={welcomeChannel}
-                              onChange={(e) => setWelcomeChannel(e.target.value)}
-                              className="w-full bg-[#181a24] border border-white/[0.06] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
-                            />
-                          </div>
-                          <div>
-                            <label className="text-[11px] font-bold text-neutral-400 block mb-1">
-                              {t.templateInputLabel}
-                            </label>
-                            <textarea
-                              rows={3}
-                              value={welcomeTemplate}
-                              onChange={(e) => setWelcomeTemplate(e.target.value)}
-                              className="w-full bg-[#181a24] border border-white/[0.06] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Goodbye card */}
-                    <div className="rounded-2xl border border-white/[0.06] bg-[#14151e] p-5 space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <div className="text-sm font-bold text-white">{t.goodbyeMsgTitle}</div>
-                          <div className="text-xs text-neutral-400 mt-0.5">{t.goodbyeMsgDesc}</div>
-                        </div>
-                        <button
-                          onClick={() => setGoodbyeEnabled(!goodbyeEnabled)}
-                          className={`w-12 h-6 rounded-full transition relative flex-shrink-0 ${
-                            goodbyeEnabled ? "bg-indigo-600" : "bg-neutral-700"
-                          }`}
-                        >
-                          <span
-                            className={`h-4 w-4 rounded-full bg-white absolute top-1 transition transform ${
-                              goodbyeEnabled ? "right-1" : "left-1"
-                            }`}
-                          />
-                        </button>
-                      </div>
-
-                      {goodbyeEnabled && (
-                        <div className="space-y-3 pt-2 border-t border-white/[0.06]">
-                          <div>
-                            <label className="text-[11px] font-bold text-neutral-400 block mb-1">
-                              {t.channelInputLabel}
-                            </label>
-                            <input
-                              type="text"
-                              value={goodbyeChannel}
-                              onChange={(e) => setGoodbyeChannel(e.target.value)}
-                              className="w-full bg-[#181a24] border border-white/[0.06] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
-                            />
-                          </div>
-                          <div>
-                            <label className="text-[11px] font-bold text-neutral-400 block mb-1">
-                              {t.templateInputLabel}
-                            </label>
-                            <textarea
-                              rows={2}
-                              value={goodbyeTemplate}
-                              onChange={(e) => setGoodbyeTemplate(e.target.value)}
-                              className="w-full bg-[#181a24] border border-white/[0.06] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </div>
+                </div>
+                <div className="rounded-xl border border-white/[0.06] bg-[#12141c] p-4">
+                  <div className="text-xs text-neutral-400">개별 로그 채널</div>
+                  <div className="mt-1 text-lg font-bold text-white">
+                    {Object.values(guildConfig.logging?.channels || {}).filter(Boolean).length} / 18개
                   </div>
-                )}
+                </div>
+                <div className="rounded-xl border border-white/[0.06] bg-[#12141c] p-4">
+                  <div className="text-xs text-neutral-400">안티레이드</div>
+                  <div className="mt-1 text-lg font-bold text-white">
+                    {guildConfig.antiRaid?.enabled ? "보호 가동 중" : "비활성"}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-white/[0.06] bg-[#12141c] p-4">
+                  <div className="text-xs text-neutral-400">누적 위키 / 티켓</div>
+                  <div className="mt-1 text-lg font-bold text-white">
+                    {guildConfig.wikiDocuments?.length || 0} / {guildConfig.ticketSessions?.length || 0}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
-                {/* 3. Support Tickets */}
-                {settingsTab === "tickets" && (
-                  <div className="rounded-2xl border border-white/[0.06] bg-[#14151e] p-5 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="text-sm font-bold text-white">{t.ticketSysTitle}</div>
-                        <div className="text-xs text-neutral-400 mt-0.5">{t.ticketSysDesc}</div>
-                      </div>
-                      <button
-                        onClick={() => setTicketEnabled(!ticketEnabled)}
-                        className={`w-12 h-6 rounded-full transition relative flex-shrink-0 ${
-                          ticketEnabled ? "bg-indigo-600" : "bg-neutral-700"
-                        }`}
-                      >
-                        <span
-                          className={`h-4 w-4 rounded-full bg-white absolute top-1 transition transform ${
-                            ticketEnabled ? "right-1" : "left-1"
-                          }`}
-                        />
-                      </button>
-                    </div>
-
-                    {ticketEnabled && (
-                      <div className="pt-2 border-t border-white/[0.06]">
-                        <label className="text-[11px] font-bold text-neutral-400 block mb-1">
-                          {t.supportRoleLabel}
-                        </label>
+          {user && guildConfig && activeTab === "verify" && (
+            <div className="space-y-6">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
+                <h2 className="text-base font-bold text-white">보안 인증 수단 및 역할 매핑</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {[
+                    { id: "phone", name: "휴대폰 인증 (Sendwich SMS)" },
+                    { id: "email", name: "이메일 인증 (Resend)" },
+                    { id: "button", name: "버튼 간편 인증" },
+                    { id: "captcha", name: "캡챠 이미지 인증" },
+                  ].map((m) => {
+                    const active = (guildConfig.verification?.methods || []).includes(m.id);
+                    return (
+                      <div key={m.id} className="rounded-xl border border-white/[0.06] bg-[#161923] p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-white">{m.name}</span>
+                          <button
+                            onClick={() => toggleMethod(m.id)}
+                            className={`rounded-lg px-3 py-1 text-xs font-semibold ${
+                              active ? "bg-emerald-500/20 text-emerald-300" : "bg-white/[0.06] text-neutral-400"
+                            }`}
+                          >
+                            {active ? "사용 중" : "꺼짐"}
+                          </button>
+                        </div>
                         <input
                           type="text"
-                          value={supportRole}
-                          onChange={(e) => setSupportRole(e.target.value)}
-                          className="w-full bg-[#181a24] border border-white/[0.06] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                          placeholder="지급할 역할 ID 입력"
+                          value={guildConfig.verification?.roleMappings?.[m.id] || ""}
+                          onChange={(e) =>
+                            setGuildConfig({
+                              ...guildConfig,
+                              verification: {
+                                ...guildConfig.verification,
+                                roleMappings: {
+                                  ...(guildConfig.verification?.roleMappings || {}),
+                                  [m.id]: e.target.value,
+                                },
+                              },
+                            })
+                          }
+                          className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
                         />
                       </div>
-                    )}
-                  </div>
-                )}
+                    );
+                  })}
+                </div>
+              </div>
 
-                {/* 4. Wiki Knowledge */}
-                {settingsTab === "wiki" && (
-                  <div className="rounded-2xl border border-white/[0.06] bg-[#14151e] p-5 flex items-center justify-between">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-bold text-white">안티레이드 보호 설정</h2>
+                  <button
+                    onClick={() =>
+                      setGuildConfig({
+                        ...guildConfig,
+                        antiRaid: { ...guildConfig.antiRaid, enabled: !guildConfig.antiRaid?.enabled },
+                      })
+                    }
+                    className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
+                      guildConfig.antiRaid?.enabled ? "bg-red-500/20 text-red-300" : "bg-white/[0.06] text-neutral-400"
+                    }`}
+                  >
+                    {guildConfig.antiRaid?.enabled ? "안티레이드 ON" : "안티레이드 OFF"}
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                  <div>
+                    <label className="block text-neutral-400 mb-1">계정 최소 생성일 (일)</label>
+                    <input
+                      type="number"
+                      value={guildConfig.antiRaid?.minAccountAgeDays ?? 7}
+                      onChange={(e) =>
+                        setGuildConfig({
+                          ...guildConfig,
+                          antiRaid: { ...guildConfig.antiRaid, minAccountAgeDays: Number(e.target.value) },
+                        })
+                      }
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-neutral-400 mb-1">동시 입장 경보 임계치</label>
+                    <input
+                      type="number"
+                      value={guildConfig.antiRaid?.raidJoinThreshold ?? 5}
+                      onChange={(e) =>
+                        setGuildConfig({
+                          ...guildConfig,
+                          antiRaid: { ...guildConfig.antiRaid, raidJoinThreshold: Number(e.target.value) },
+                        })
+                      }
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-neutral-400 mb-1">격리 역할 ID (선택)</label>
+                    <input
+                      type="text"
+                      value={guildConfig.antiRaid?.quarantineRoleId || ""}
+                      onChange={(e) =>
+                        setGuildConfig({
+                          ...guildConfig,
+                          antiRaid: { ...guildConfig.antiRaid, quarantineRoleId: e.target.value },
+                        })
+                      }
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {user && guildConfig && activeTab === "greet" && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-bold text-white">가입 환영 안내</h2>
+                  <button
+                    onClick={() =>
+                      setGuildConfig({
+                        ...guildConfig,
+                        welcome: { ...guildConfig.welcome, enabled: !guildConfig.welcome?.enabled },
+                      })
+                    }
+                    className={`rounded-lg px-3 py-1 text-xs font-bold ${
+                      guildConfig.welcome?.enabled ? "bg-emerald-500/20 text-emerald-300" : "bg-white/[0.06] text-neutral-400"
+                    }`}
+                  >
+                    {guildConfig.welcome?.enabled ? "ON" : "OFF"}
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  placeholder="전송 채널 ID"
+                  value={guildConfig.welcome?.channelId || ""}
+                  onChange={(e) =>
+                    setGuildConfig({ ...guildConfig, welcome: { ...guildConfig.welcome, channelId: e.target.value } })
+                  }
+                  className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
+                />
+                <textarea
+                  rows={3}
+                  value={guildConfig.welcome?.messageTemplate || ""}
+                  onChange={(e) =>
+                    setGuildConfig({ ...guildConfig, welcome: { ...guildConfig.welcome, messageTemplate: e.target.value } })
+                  }
+                  className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
+                />
+              </div>
+
+              <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-bold text-white">퇴장 안내</h2>
+                  <button
+                    onClick={() =>
+                      setGuildConfig({
+                        ...guildConfig,
+                        goodbye: { ...guildConfig.goodbye, enabled: !guildConfig.goodbye?.enabled },
+                      })
+                    }
+                    className={`rounded-lg px-3 py-1 text-xs font-bold ${
+                      guildConfig.goodbye?.enabled ? "bg-emerald-500/20 text-emerald-300" : "bg-white/[0.06] text-neutral-400"
+                    }`}
+                  >
+                    {guildConfig.goodbye?.enabled ? "ON" : "OFF"}
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  placeholder="전송 채널 ID"
+                  value={guildConfig.goodbye?.channelId || ""}
+                  onChange={(e) =>
+                    setGuildConfig({ ...guildConfig, goodbye: { ...guildConfig.goodbye, channelId: e.target.value } })
+                  }
+                  className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
+                />
+                <textarea
+                  rows={3}
+                  value={guildConfig.goodbye?.messageTemplate || ""}
+                  onChange={(e) =>
+                    setGuildConfig({ ...guildConfig, goodbye: { ...guildConfig.goodbye, messageTemplate: e.target.value } })
+                  }
+                  className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
+                />
+              </div>
+            </div>
+          )}
+
+          {user && guildConfig && activeTab === "tickets" && (
+            <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
+              <h2 className="text-base font-bold text-white">1:1 고객지원 티켓 세부 설정</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <label className="block text-neutral-400 mb-1">담당 역할 ID</label>
+                  <input
+                    type="text"
+                    value={guildConfig.tickets?.supportRoleId || ""}
+                    onChange={(e) =>
+                      setGuildConfig({ ...guildConfig, tickets: { ...guildConfig.tickets, supportRoleId: e.target.value } })
+                    }
+                    className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-neutral-400 mb-1">티켓 생성 카테고리 ID</label>
+                  <input
+                    type="text"
+                    value={guildConfig.tickets?.categoryId || ""}
+                    onChange={(e) =>
+                      setGuildConfig({ ...guildConfig, tickets: { ...guildConfig.tickets, categoryId: e.target.value } })
+                    }
+                    className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-neutral-400 mb-1">트랜스크립트 로그 채널 ID</label>
+                  <input
+                    type="text"
+                    value={guildConfig.tickets?.logChannelId || ""}
+                    onChange={(e) =>
+                      setGuildConfig({ ...guildConfig, tickets: { ...guildConfig.tickets, logChannelId: e.target.value } })
+                    }
+                    className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-neutral-400 mb-1">유저당 동시 제한 수</label>
+                  <input
+                    type="number"
+                    value={guildConfig.tickets?.maxOpenPerUser ?? 2}
+                    onChange={(e) =>
+                      setGuildConfig({ ...guildConfig, tickets: { ...guildConfig.tickets, maxOpenPerUser: Number(e.target.value) } })
+                    }
+                    className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                  />
+                </div>
+              </div>
+              <div className="text-xs">
+                <label className="block text-neutral-400 mb-1">티켓 개설 인사말</label>
+                <textarea
+                  rows={2}
+                  value={guildConfig.tickets?.welcomeMessage || ""}
+                  onChange={(e) =>
+                    setGuildConfig({ ...guildConfig, tickets: { ...guildConfig.tickets, welcomeMessage: e.target.value } })
+                  }
+                  className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                />
+              </div>
+            </div>
+          )}
+
+          {user && guildConfig && activeTab === "logging" && (
+            <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-base font-bold text-white">개별 이벤트 로그 채널 (18종)</h2>
+                  <p className="text-xs text-neutral-400 mt-0.5">각 이벤트별로 기록을 전송할 Discord 채널 ID를 지정하세요.</p>
+                </div>
+                <button
+                  onClick={() =>
+                    setGuildConfig({
+                      ...guildConfig,
+                      logging: { ...guildConfig.logging, enabled: !guildConfig.logging?.enabled },
+                    })
+                  }
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
+                    guildConfig.logging?.enabled ? "bg-emerald-500/20 text-emerald-300" : "bg-white/[0.06] text-neutral-400"
+                  }`}
+                >
+                  {guildConfig.logging?.enabled ? "로깅 활성" : "로깅 비활성"}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                {LOG_EVENTS.map((ev) => (
+                  <div key={ev.key} className="rounded-xl border border-white/[0.06] bg-[#161923] p-3 space-y-1.5">
+                    <label className="block font-semibold text-white">{ev.label}</label>
+                    <input
+                      type="text"
+                      placeholder="채널 ID (비워두면 미사용)"
+                      value={guildConfig.logging?.channels?.[ev.key] || ""}
+                      onChange={(e) =>
+                        setGuildConfig({
+                          ...guildConfig,
+                          logging: {
+                            ...guildConfig.logging,
+                            channels: {
+                              ...(guildConfig.logging?.channels || {}),
+                              [ev.key]: e.target.value,
+                            },
+                          },
+                        })
+                      }
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-2.5 py-1.5 text-white"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {user && guildConfig && activeTab === "leveling" && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-bold text-white">레벨링 & 경험치 설정</h2>
+                  <button
+                    onClick={() =>
+                      setGuildConfig({
+                        ...guildConfig,
+                        leveling: { ...guildConfig.leveling, enabled: !guildConfig.leveling?.enabled },
+                      })
+                    }
+                    className={`rounded-lg px-3 py-1 text-xs font-bold ${
+                      guildConfig.leveling?.enabled ? "bg-emerald-500/20 text-emerald-300" : "bg-white/[0.06] text-neutral-400"
+                    }`}
+                  >
+                    {guildConfig.leveling?.enabled ? "ON" : "OFF"}
+                  </button>
+                </div>
+                <div className="space-y-3 text-xs">
+                  <div>
+                    <label className="block text-neutral-400 mb-1">축하 알림 채널 ID</label>
+                    <input
+                      type="text"
+                      value={guildConfig.leveling?.announcementChannelId || ""}
+                      onChange={(e) =>
+                        setGuildConfig({ ...guildConfig, leveling: { ...guildConfig.leveling, announcementChannelId: e.target.value } })
+                      }
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-neutral-400 mb-1">서버 부스터 XP 배율</label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={guildConfig.leveling?.boosterMultiplier ?? 1.5}
+                      onChange={(e) =>
+                        setGuildConfig({ ...guildConfig, leveling: { ...guildConfig.leveling, boosterMultiplier: Number(e.target.value) } })
+                      }
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-neutral-400 mb-1">XP 획득 쿨다운 (초)</label>
+                    <input
+                      type="number"
+                      value={guildConfig.leveling?.cooldownSeconds ?? 30}
+                      onChange={(e) =>
+                        setGuildConfig({ ...guildConfig, leveling: { ...guildConfig.leveling, cooldownSeconds: Number(e.target.value) } })
+                      }
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
+                <h2 className="text-base font-bold text-white flex items-center gap-2">
+                  <Coins className="h-4 w-4 text-amber-400" />
+                  포인트 경제 커스텀
+                </h2>
+                <div className="space-y-3 text-xs">
+                  <div>
+                    <label className="block text-neutral-400 mb-1">화폐 이름</label>
+                    <input
+                      type="text"
+                      value={guildConfig.economy?.coinName || "포인트"}
+                      onChange={(e) =>
+                        setGuildConfig({ ...guildConfig, economy: { ...guildConfig.economy, coinName: e.target.value } })
+                      }
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-neutral-400 mb-1">화폐 기호</label>
+                    <input
+                      type="text"
+                      value={guildConfig.economy?.coinSymbol || "P"}
+                      onChange={(e) =>
+                        setGuildConfig({ ...guildConfig, economy: { ...guildConfig.economy, coinSymbol: e.target.value } })
+                      }
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-neutral-400 mb-1">아르바이트 쿨다운 (분)</label>
+                    <input
+                      type="number"
+                      value={guildConfig.economy?.workCooldownMinutes ?? 60}
+                      onChange={(e) =>
+                        setGuildConfig({ ...guildConfig, economy: { ...guildConfig.economy, workCooldownMinutes: Number(e.target.value) } })
+                      }
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {user && guildConfig && activeTab === "audit" && (
+            <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
+              <h2 className="text-base font-bold text-white">최근 제재 및 운영 감사 이력</h2>
+              <div className="space-y-2 text-xs">
+                {(guildConfig.moderationAudit || []).slice(0, 20).map((m: any) => (
+                  <div key={m.id} className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#161923] px-4 py-3">
                     <div>
-                      <div className="text-sm font-bold text-white">{t.wikiSysTitle}</div>
-                      <div className="text-xs text-neutral-400 mt-0.5">{t.wikiSysDesc}</div>
+                      <span className="font-mono text-indigo-400 mr-2">[{m.type}]</span>
+                      <span className="text-white">대상: {m.targetId}</span>
+                      {m.reason && <span className="text-neutral-400 ml-2">— {m.reason}</span>}
                     </div>
-                    <button
-                      onClick={() => setWikiEnabled(!wikiEnabled)}
-                      className={`w-12 h-6 rounded-full transition relative flex-shrink-0 ${
-                        wikiEnabled ? "bg-indigo-600" : "bg-neutral-700"
-                      }`}
-                    >
-                      <span
-                        className={`h-4 w-4 rounded-full bg-white absolute top-1 transition transform ${
-                          wikiEnabled ? "right-1" : "left-1"
-                        }`}
-                      />
-                    </button>
+                    <span className="text-neutral-500">{new Date(m.createdAt).toLocaleString("ko-KR")}</span>
                   </div>
-                )}
-
-                {/* 5. Points & Economy */}
-                {settingsTab === "points" && (
-                  <div className="space-y-4">
-                    {/* Stepper Card 1: Attendance Points */}
-                    <div className="rounded-2xl border border-white/[0.06] bg-[#14151e] p-5 flex items-center justify-between">
-                      <div>
-                        <div className="text-sm font-bold text-white">{t.attendanceRewardTitle}</div>
-                        <div className="text-xs text-neutral-400 mt-0.5">{t.attendanceRewardDesc}</div>
-                      </div>
-                      <div className="flex items-center gap-2 bg-[#181a24] border border-white/[0.06] rounded-xl p-1">
-                        <button
-                          onClick={() => setAttendancePoints(Math.max(10, attendancePoints - 50))}
-                          className="p-1.5 rounded-lg hover:bg-white/[0.05] text-neutral-400 hover:text-white transition"
-                        >
-                          <Minus className="h-3.5 w-3.5" />
-                        </button>
-                        <span className="w-16 text-center text-xs font-bold text-white">
-                          {attendancePoints} {t.unitPoints}
-                        </span>
-                        <button
-                          onClick={() => setAttendancePoints(attendancePoints + 50)}
-                          className="p-1.5 rounded-lg hover:bg-white/[0.05] text-neutral-400 hover:text-white transition"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Stepper Card 2: Max Bet Limit */}
-                    <div className="rounded-2xl border border-white/[0.06] bg-[#14151e] p-5 flex items-center justify-between">
-                      <div>
-                        <div className="text-sm font-bold text-white">{t.gamblingMaxBetTitle}</div>
-                        <div className="text-xs text-neutral-400 mt-0.5">{t.gamblingMaxBetDesc}</div>
-                      </div>
-                      <div className="flex items-center gap-2 bg-[#181a24] border border-white/[0.06] rounded-xl p-1">
-                        <button
-                          onClick={() => setMaxBetPoints(Math.max(100, maxBetPoints - 500))}
-                          className="p-1.5 rounded-lg hover:bg-white/[0.05] text-neutral-400 hover:text-white transition"
-                        >
-                          <Minus className="h-3.5 w-3.5" />
-                        </button>
-                        <span className="w-20 text-center text-xs font-bold text-white">
-                          {maxBetPoints.toLocaleString()} {t.unitPoints}
-                        </span>
-                        <button
-                          onClick={() => setMaxBetPoints(maxBetPoints + 500)}
-                          className="p-1.5 rounded-lg hover:bg-white/[0.05] text-neutral-400 hover:text-white transition"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                ))}
+                {(!guildConfig.moderationAudit || guildConfig.moderationAudit.length === 0) && (
+                  <div className="text-neutral-500 py-4 text-center">기록된 감사 이력이 없습니다.</div>
                 )}
               </div>
             </div>
-          </div>
-        )}
-
-        {/* VIEW 3: Logs */}
-        {activeNav === "logs" && (
-          <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-            <header className="h-14 border-b border-white/[0.06] bg-[#0d0e14] px-8 flex items-center justify-between flex-shrink-0">
-              <h1 className="text-sm font-bold text-white">{t.auditLogs}</h1>
-            </header>
-            <div className="flex-1 p-8 overflow-y-auto">
-              <div className="max-w-4xl mx-auto rounded-2xl border border-white/[0.06] bg-[#14151e] p-6 text-center text-xs text-neutral-400 space-y-2">
-                <Clock className="h-8 w-8 text-neutral-500 mx-auto" />
-                <div className="text-white font-bold">감사 로그 실시간 동기화 완료</div>
-                <p>최근 30일간의 경고, 타임아웃, 차단 및 채널 권한 변경 내역이 안전하게 보관되고 있습니다.</p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* VIEW 4: Antiraid */}
-        {activeNav === "antiraid" && (
-          <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-            <header className="h-14 border-b border-white/[0.06] bg-[#0d0e14] px-8 flex items-center justify-between flex-shrink-0">
-              <h1 className="text-sm font-bold text-white">{t.antiraid}</h1>
-            </header>
-            <div className="flex-1 p-8 overflow-y-auto">
-              <div className="max-w-4xl mx-auto rounded-2xl border border-white/[0.06] bg-[#14151e] p-6 text-center text-xs text-neutral-400 space-y-2">
-                <Shield className="h-8 w-8 text-emerald-400 mx-auto" />
-                <div className="text-white font-bold">안티레이드 모니터 활성화됨</div>
-                <p>동시 다수 유저 이상 가입 감지 시 채널 자동 잠금 및 의심 계정 격리 기능이 작동 중입니다.</p>
-              </div>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </main>
     </div>
   );
