@@ -124,6 +124,34 @@ export default function SoraDashboard() {
     }
   };
 
+  const handlePublishPanel = async (type: "verification" | "tickets") => {
+    if (!selectedGuildId || !guildConfig) return;
+    setSaving(true);
+    setSaveMsg(null);
+    try {
+      const selectedGuild = guilds.find((g) => g.id === selectedGuildId);
+      const res = await fetch(`/api/guilds/${selectedGuildId}/publish`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type,
+          config: guildConfig,
+          guildName: selectedGuild?.name || "서버",
+        }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setSaveMsg({ ok: true, text: json.message || "저장 및 임베드 전송 완료" });
+      } else {
+        setSaveMsg({ ok: false, text: json.error || "임베드 전송 실패" });
+      }
+    } catch (e: any) {
+      setSaveMsg({ ok: false, text: e.message || "네트워크 오류" });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const filteredGuilds = guilds.filter((g) =>
     g.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -399,6 +427,186 @@ export default function SoraDashboard() {
                 </div>
               </div>
 
+              {/* Verification Embed Customizer + Live Preview */}
+              <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-base font-bold text-white">인증 임베드 수정 & 실시간 미리보기</h2>
+                    <p className="text-xs text-neutral-400">제목, 설명, 색상, 하단 안내, 배너 이미지를 자유롭게 수정하고 채널에 바로 전송할 수 있습니다. (치환 변수: {"{server}"})</p>
+                  </div>
+                  <button
+                    onClick={() => handlePublishPanel("verification")}
+                    disabled={saving}
+                    className="rounded-xl bg-[#5865F2] hover:bg-[#4752c4] px-4 py-2 text-xs font-bold text-white transition disabled:opacity-50"
+                  >
+                    저장 + 채널에 인증 임베드 전송
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="space-y-3 text-xs">
+                    <div>
+                      <label className="block text-neutral-400 mb-1">임베드 제목</label>
+                      <input
+                        type="text"
+                        placeholder="{server} 서버 공식 멤버 인증"
+                        value={guildConfig.verification?.embedTitle ?? ""}
+                        onChange={(e) =>
+                          setGuildConfig({
+                            ...guildConfig,
+                            verification: { ...guildConfig.verification, embedTitle: e.target.value },
+                          })
+                        }
+                        className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-neutral-400 mb-1">임베드 본문 설명</label>
+                      <textarea
+                        rows={3}
+                        placeholder="서버의 원활한 이용과 보안을 위해 아래 인증 수단을 진행해 주세요."
+                        value={guildConfig.verification?.embedDescription ?? ""}
+                        onChange={(e) =>
+                          setGuildConfig({
+                            ...guildConfig,
+                            verification: { ...guildConfig.verification, embedDescription: e.target.value },
+                          })
+                        }
+                        className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-neutral-400 mb-1">강조 색상 (HEX)</label>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="color"
+                            value={guildConfig.verification?.embedColor || "#5865F2"}
+                            onChange={(e) =>
+                              setGuildConfig({
+                                ...guildConfig,
+                                verification: { ...guildConfig.verification, embedColor: e.target.value },
+                              })
+                            }
+                            className="h-9 w-11 rounded border border-white/[0.08] bg-[#10121a] cursor-pointer"
+                          />
+                          <input
+                            type="text"
+                            value={guildConfig.verification?.embedColor || "#5865F2"}
+                            onChange={(e) =>
+                              setGuildConfig({
+                                ...guildConfig,
+                                verification: { ...guildConfig.verification, embedColor: e.target.value },
+                              })
+                            }
+                            className="flex-1 rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white font-mono"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-neutral-400 mb-1">하단 안내 문구 (Footer)</label>
+                        <input
+                          type="text"
+                          placeholder="동일 역할을 지급하는 수단 중 1개만 인증할 수 있습니다."
+                          value={guildConfig.verification?.embedFooter ?? ""}
+                          onChange={(e) =>
+                            setGuildConfig({
+                              ...guildConfig,
+                              verification: { ...guildConfig.verification, embedFooter: e.target.value },
+                            })
+                          }
+                          className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-neutral-400 mb-1">배너 이미지 URL (선택)</label>
+                      <input
+                        type="text"
+                        placeholder="https://..."
+                        value={guildConfig.verification?.embedImageUrl ?? ""}
+                        onChange={(e) =>
+                          setGuildConfig({
+                            ...guildConfig,
+                            verification: { ...guildConfig.verification, embedImageUrl: e.target.value },
+                          })
+                        }
+                        className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                      />
+                    </div>
+                    <label className="flex items-center gap-2 text-neutral-300 pt-1 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={guildConfig.verification?.showRoleSummary !== false}
+                        onChange={(e) =>
+                          setGuildConfig({
+                            ...guildConfig,
+                            verification: { ...guildConfig.verification, showRoleSummary: e.target.checked },
+                          })
+                        }
+                        className="rounded border-white/20 bg-[#10121a]"
+                      />
+                      인증 수단별 지급 역할 목록 자동 표시
+                    </label>
+                  </div>
+
+                  {/* Live Discord Embed Preview */}
+                  <div className="rounded-xl border border-white/[0.06] bg-[#1e212b] p-4">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-2">
+                      Discord 미리보기
+                    </div>
+                    <div
+                      className="rounded-lg bg-[#2b2d31] p-4 space-y-3 border-l-4"
+                      style={{ borderLeftColor: guildConfig.verification?.embedColor || "#5865F2" }}
+                    >
+                      <div className="text-base font-bold text-white">
+                        {(guildConfig.verification?.embedTitle || "{server} 서버 공식 멤버 인증").replace(
+                          /{server}/g,
+                          guilds.find((g) => g.id === selectedGuildId)?.name || "Koharu Server"
+                        )}
+                      </div>
+                      <div className="text-xs text-neutral-200 whitespace-pre-wrap">
+                        {(guildConfig.verification?.embedDescription || "서버의 원활한 이용과 보안을 위해 아래 인증 수단을 진행해 주세요.").replace(
+                          /{server}/g,
+                          guilds.find((g) => g.id === selectedGuildId)?.name || "Koharu Server"
+                        )}
+                      </div>
+                      {guildConfig.verification?.showRoleSummary !== false && (
+                        <div className="text-xs text-neutral-300 space-y-1">
+                          {(guildConfig.verification?.methods?.length ? guildConfig.verification.methods : ["button"]).map((m: string) => (
+                            <div key={m}>
+                              • <strong className="text-white">{m}</strong> →{" "}
+                              <span className="rounded bg-[#5865F2]/25 px-1.5 py-0.5 text-[#c9cdfb]">
+                                @{guildConfig.verification?.roleMappings?.[m] || "역할 미지정"}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {guildConfig.verification?.embedImageUrl && (
+                        <img
+                          src={guildConfig.verification.embedImageUrl}
+                          alt="Embed Banner"
+                          className="w-full max-h-40 object-cover rounded-md border border-white/10"
+                        />
+                      )}
+                      {guildConfig.verification?.embedFooter && (
+                        <div className="border-l-2 border-neutral-500 pl-2 text-[11px] text-neutral-400">
+                          {guildConfig.verification.embedFooter}
+                        </div>
+                      )}
+                      <div className="flex flex-wrap gap-2 pt-2 border-t border-white/10">
+                        {(guildConfig.verification?.methods?.length ? guildConfig.verification.methods : ["button"]).map((m: string) => (
+                          <span key={m} className="rounded bg-[#5865F2] px-3 py-1 text-[11px] font-semibold text-white">
+                            {m === "phone" ? "휴대폰 인증" : m === "email" ? "이메일 인증" : m === "captcha" ? "캡챠 인증" : "간편 인증"}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               {/* Anti-Raid */}
               <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
                 <div className="flex items-center justify-between">
@@ -628,8 +836,40 @@ export default function SoraDashboard() {
                     onChange={(e) => setGuildConfig({ ...guildConfig, welcome: { ...guildConfig.welcome, channelId: e.target.value } })}
                     className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
                   />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      placeholder="임베드 제목 (예: 환영합니다!)"
+                      value={guildConfig.welcome?.embedTitle ?? ""}
+                      onChange={(e) => setGuildConfig({ ...guildConfig, welcome: { ...guildConfig.welcome, embedTitle: e.target.value } })}
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
+                    />
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={guildConfig.welcome?.embedColor || "#57F287"}
+                        onChange={(e) => setGuildConfig({ ...guildConfig, welcome: { ...guildConfig.welcome, embedColor: e.target.value } })}
+                        className="h-8 w-10 rounded border border-white/[0.08] bg-[#10121a] cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        placeholder="#57F287"
+                        value={guildConfig.welcome?.embedColor || "#57F287"}
+                        onChange={(e) => setGuildConfig({ ...guildConfig, welcome: { ...guildConfig.welcome, embedColor: e.target.value } })}
+                        className="flex-1 rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white font-mono"
+                      />
+                    </div>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="배너 이미지 URL (선택)"
+                    value={guildConfig.welcome?.embedImageUrl ?? ""}
+                    onChange={(e) => setGuildConfig({ ...guildConfig, welcome: { ...guildConfig.welcome, embedImageUrl: e.target.value } })}
+                    className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
+                  />
                   <textarea
                     rows={2}
+                    placeholder="메시지 템플릿 ({user}, {server}, {count})"
                     value={guildConfig.welcome?.messageTemplate || ""}
                     onChange={(e) => setGuildConfig({ ...guildConfig, welcome: { ...guildConfig.welcome, messageTemplate: e.target.value } })}
                     className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
@@ -653,8 +893,40 @@ export default function SoraDashboard() {
                     onChange={(e) => setGuildConfig({ ...guildConfig, goodbye: { ...guildConfig.goodbye, channelId: e.target.value } })}
                     className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
                   />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      placeholder="임베드 제목 (예: 퇴장 안내)"
+                      value={guildConfig.goodbye?.embedTitle ?? ""}
+                      onChange={(e) => setGuildConfig({ ...guildConfig, goodbye: { ...guildConfig.goodbye, embedTitle: e.target.value } })}
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
+                    />
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={guildConfig.goodbye?.embedColor || "#747F8D"}
+                        onChange={(e) => setGuildConfig({ ...guildConfig, goodbye: { ...guildConfig.goodbye, embedColor: e.target.value } })}
+                        className="h-8 w-10 rounded border border-white/[0.08] bg-[#10121a] cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        placeholder="#747F8D"
+                        value={guildConfig.goodbye?.embedColor || "#747F8D"}
+                        onChange={(e) => setGuildConfig({ ...guildConfig, goodbye: { ...guildConfig.goodbye, embedColor: e.target.value } })}
+                        className="flex-1 rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white font-mono"
+                      />
+                    </div>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="배너 이미지 URL (선택)"
+                    value={guildConfig.goodbye?.embedImageUrl ?? ""}
+                    onChange={(e) => setGuildConfig({ ...guildConfig, goodbye: { ...guildConfig.goodbye, embedImageUrl: e.target.value } })}
+                    className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
+                  />
                   <textarea
                     rows={2}
+                    placeholder="메시지 템플릿 ({user}, {server}, {count})"
                     value={guildConfig.goodbye?.messageTemplate || ""}
                     onChange={(e) => setGuildConfig({ ...guildConfig, goodbye: { ...guildConfig.goodbye, messageTemplate: e.target.value } })}
                     className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
@@ -895,6 +1167,85 @@ export default function SoraDashboard() {
                   onChange={(e) => setGuildConfig({ ...guildConfig, tickets: { ...guildConfig.tickets, welcomeMessage: e.target.value } })}
                   className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
                 />
+              </div>
+
+              {/* Ticket Panel Embed Customizer */}
+              <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-base font-bold text-white">티켓 패널 임베드 수정</h2>
+                    <p className="text-xs text-neutral-400">티켓 패널 채널 ID와 임베드 제목/설명/색상/이미지를 수정하고 바로 전송할 수 있습니다.</p>
+                  </div>
+                  <button
+                    onClick={() => handlePublishPanel("tickets")}
+                    disabled={saving}
+                    className="rounded-xl bg-[#5865F2] hover:bg-[#4752c4] px-4 py-2 text-xs font-bold text-white transition disabled:opacity-50"
+                  >
+                    저장 + 채널에 티켓 임베드 전송
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                  <div>
+                    <label className="block text-neutral-400 mb-1">티켓 패널 채널 ID</label>
+                    <input
+                      type="text"
+                      placeholder="채널 ID"
+                      value={guildConfig.tickets?.channelId || ""}
+                      onChange={(e) => setGuildConfig({ ...guildConfig, tickets: { ...guildConfig.tickets, channelId: e.target.value } })}
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-neutral-400 mb-1">임베드 제목</label>
+                    <input
+                      type="text"
+                      placeholder="{server} 1:1 고객지원 센터"
+                      value={guildConfig.tickets?.embedTitle ?? ""}
+                      onChange={(e) => setGuildConfig({ ...guildConfig, tickets: { ...guildConfig.tickets, embedTitle: e.target.value } })}
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-neutral-400 mb-1">강조 색상 (HEX)</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={guildConfig.tickets?.embedColor || "#5865F2"}
+                        onChange={(e) => setGuildConfig({ ...guildConfig, tickets: { ...guildConfig.tickets, embedColor: e.target.value } })}
+                        className="h-9 w-11 rounded border border-white/[0.08] bg-[#10121a] cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        value={guildConfig.tickets?.embedColor || "#5865F2"}
+                        onChange={(e) => setGuildConfig({ ...guildConfig, tickets: { ...guildConfig.tickets, embedColor: e.target.value } })}
+                        className="flex-1 rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white font-mono"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <textarea
+                  rows={2}
+                  placeholder="티켓 패널 임베드 본문 설명"
+                  value={guildConfig.tickets?.embedDescription ?? ""}
+                  onChange={(e) => setGuildConfig({ ...guildConfig, tickets: { ...guildConfig.tickets, embedDescription: e.target.value } })}
+                  className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <input
+                    type="text"
+                    placeholder="하단 안내 문구 (Footer)"
+                    value={guildConfig.tickets?.embedFooter ?? ""}
+                    onChange={(e) => setGuildConfig({ ...guildConfig, tickets: { ...guildConfig.tickets, embedFooter: e.target.value } })}
+                    className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="배너 이미지 URL (선택)"
+                    value={guildConfig.tickets?.embedImageUrl ?? ""}
+                    onChange={(e) => setGuildConfig({ ...guildConfig, tickets: { ...guildConfig.tickets, embedImageUrl: e.target.value } })}
+                    className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                  />
+                </div>
               </div>
 
               <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
