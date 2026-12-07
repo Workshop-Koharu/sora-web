@@ -57,6 +57,8 @@ export default function SoraDashboard() {
   const [guilds, setGuilds] = useState<any[]>([]);
   const [selectedGuildId, setSelectedGuildId] = useState<string>("");
   const [guildConfig, setGuildConfig] = useState<any>(null);
+  const [guildChannels, setGuildChannels] = useState<Array<{ id: string; name: string }>>([]);
+  const [guildRoles, setGuildRoles] = useState<Array<{ id: string; name: string }>>([]);
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
@@ -97,6 +99,13 @@ export default function SoraDashboard() {
     fetch(`/api/guilds/${selectedGuildId}`)
       .then((r) => r.json())
       .then((cfg) => setGuildConfig(cfg))
+      .catch(() => {});
+    fetch(`/api/guilds/${selectedGuildId}/resources`)
+      .then((r) => r.json())
+      .then((res) => {
+        if (Array.isArray(res.channels)) setGuildChannels(res.channels);
+        if (Array.isArray(res.roles)) setGuildRoles(res.roles);
+      })
       .catch(() => {});
   }, [selectedGuildId]);
 
@@ -141,6 +150,19 @@ export default function SoraDashboard() {
       });
       const json = await res.json();
       if (json.success) {
+        if (json.messageId) {
+          if (type === "verification") {
+            setGuildConfig((prev: any) => ({
+              ...prev,
+              verification: { ...(prev?.verification || {}), messageId: json.messageId },
+            }));
+          } else if (type === "tickets") {
+            setGuildConfig((prev: any) => ({
+              ...prev,
+              tickets: { ...(prev?.tickets || {}), messageId: json.messageId },
+            }));
+          }
+        }
         setSaveMsg({ ok: true, text: json.message || "저장 및 임베드 전송 완료" });
       } else {
         setSaveMsg({ ok: false, text: json.error || "임베드 전송 실패" });
@@ -369,18 +391,39 @@ export default function SoraDashboard() {
               <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-base font-bold text-white">보안 인증 수단 및 역할 매핑</h2>
-                  <input
-                    type="text"
-                    placeholder="인증 패널 채널 ID"
-                    value={guildConfig.verification?.channelId || ""}
-                    onChange={(e) =>
-                      setGuildConfig({
-                        ...guildConfig,
-                        verification: { ...guildConfig.verification, channelId: e.target.value },
-                      })
-                    }
-                    className="rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-1.5 text-xs text-white"
-                  />
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    {guildChannels.length > 0 && (
+                      <select
+                        value={guildConfig.verification?.channelId || ""}
+                        onChange={(e) =>
+                          setGuildConfig({
+                            ...guildConfig,
+                            verification: { ...guildConfig.verification, channelId: e.target.value },
+                          })
+                        }
+                        className="rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-1.5 text-white"
+                      >
+                        <option value="">인증 패널 채널 선택...</option>
+                        {guildChannels.map((ch) => (
+                          <option key={ch.id} value={ch.id}>
+                            #{ch.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                    <input
+                      type="text"
+                      placeholder="인증 패널 텍스트 채널 ID"
+                      value={guildConfig.verification?.channelId || ""}
+                      onChange={(e) =>
+                        setGuildConfig({
+                          ...guildConfig,
+                          verification: { ...guildConfig.verification, channelId: e.target.value },
+                        })
+                      }
+                      className="rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-1.5 text-xs text-white"
+                    />
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {[
@@ -403,6 +446,31 @@ export default function SoraDashboard() {
                             {active ? "사용 중" : "꺼짐"}
                           </button>
                         </div>
+                        {guildRoles.length > 0 && (
+                          <select
+                            value={guildConfig.verification?.roleMappings?.[m.id] || ""}
+                            onChange={(e) =>
+                              setGuildConfig({
+                                ...guildConfig,
+                                verification: {
+                                  ...guildConfig.verification,
+                                  roleMappings: {
+                                    ...(guildConfig.verification?.roleMappings || {}),
+                                    [m.id]: e.target.value,
+                                  },
+                                },
+                              })
+                            }
+                            className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
+                          >
+                            <option value="">지급할 역할 선택...</option>
+                            {guildRoles.map((r) => (
+                              <option key={r.id} value={r.id}>
+                                @{r.name}
+                              </option>
+                            ))}
+                          </select>
+                        )}
                         <input
                           type="text"
                           placeholder="지급할 역할 ID 입력"
@@ -432,19 +500,50 @@ export default function SoraDashboard() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-base font-bold text-white">인증 임베드 수정 & 실시간 미리보기</h2>
-                    <p className="text-xs text-neutral-400">제목, 설명, 색상, 하단 안내, 배너 이미지를 자유롭게 수정하고 채널에 바로 전송할 수 있습니다. (치환 변수: {"{server}"})</p>
+                    <p className="text-xs text-neutral-400">기존 인증 임베드의 메시지 ID를 입력하면 새 메시지를 보내지 않고 해당 임베드만 수정합니다. (치환: {"{server}"}, {"{role}"})</p>
                   </div>
                   <button
                     onClick={() => handlePublishPanel("verification")}
                     disabled={saving}
                     className="rounded-xl bg-[#5865F2] hover:bg-[#4752c4] px-4 py-2 text-xs font-bold text-white transition disabled:opacity-50"
                   >
-                    저장 + 채널에 인증 임베드 전송
+                    {guildConfig.verification?.messageId ? "저장 + 기존 인증 임베드 수정" : "저장 + 채널에 인증 임베드 전송"}
                   </button>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className="space-y-3 text-xs">
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-neutral-400">기존 인증 메시지 ID (수정 시 복붙, 비우면 새로 전송)</label>
+                        {guildConfig.verification?.messageId && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setGuildConfig({
+                                ...guildConfig,
+                                verification: { ...guildConfig.verification, messageId: "" },
+                              })
+                            }
+                            className="text-[11px] text-indigo-400 hover:underline"
+                          >
+                            초기화 (새로 전송)
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="예: 1570751234567890123 (비워두면 새 메시지로 전송)"
+                        value={guildConfig.verification?.messageId ?? ""}
+                        onChange={(e) =>
+                          setGuildConfig({
+                            ...guildConfig,
+                            verification: { ...guildConfig.verification, messageId: e.target.value },
+                          })
+                        }
+                        className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white font-mono"
+                      />
+                    </div>
                     <div>
                       <label className="block text-neutral-400 mb-1">임베드 제목</label>
                       <input
@@ -464,7 +563,7 @@ export default function SoraDashboard() {
                       <label className="block text-neutral-400 mb-1">임베드 본문 설명</label>
                       <textarea
                         rows={3}
-                        placeholder="서버의 원활한 이용과 보안을 위해 아래 인증 수단을 진행해 주세요."
+                        placeholder={"서버의 원활한 이용과 보안을 위해 인증을 완료해 주세요.\n아래 인증 수단 중 하나를 선택하여 진행하시면 인증 역할({role})이 자동 부여됩니다."}
                         value={guildConfig.verification?.embedDescription ?? ""}
                         onChange={(e) =>
                           setGuildConfig({
@@ -504,10 +603,10 @@ export default function SoraDashboard() {
                         </div>
                       </div>
                       <div>
-                        <label className="block text-neutral-400 mb-1">하단 안내 문구 (Footer)</label>
+                        <label className="block text-neutral-400 mb-1">하단 안내 문구 (선택)</label>
                         <input
                           type="text"
-                          placeholder="동일 역할을 지급하는 수단 중 1개만 인증할 수 있습니다."
+                          placeholder="비워두면 깔끔하게 표시됩니다"
                           value={guildConfig.verification?.embedFooter ?? ""}
                           onChange={(e) =>
                             setGuildConfig({
@@ -537,7 +636,7 @@ export default function SoraDashboard() {
                     <label className="flex items-center gap-2 text-neutral-300 pt-1 cursor-pointer">
                       <input
                         type="checkbox"
-                        checked={guildConfig.verification?.showRoleSummary !== false}
+                        checked={guildConfig.verification?.showRoleSummary === true}
                         onChange={(e) =>
                           setGuildConfig({
                             ...guildConfig,
@@ -546,7 +645,7 @@ export default function SoraDashboard() {
                         }
                         className="rounded border-white/20 bg-[#10121a]"
                       />
-                      인증 수단별 지급 역할 목록 자동 표시
+                      인증 수단별 역할 목록 별도 표시
                     </label>
                   </div>
 
@@ -555,54 +654,64 @@ export default function SoraDashboard() {
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-2">
                       Discord 미리보기
                     </div>
-                    <div
-                      className="rounded-lg bg-[#2b2d31] p-4 space-y-3 border-l-4"
-                      style={{ borderLeftColor: guildConfig.verification?.embedColor || "#5865F2" }}
-                    >
-                      <div className="text-base font-bold text-white">
-                        {(guildConfig.verification?.embedTitle || "{server} 서버 공식 멤버 인증").replace(
-                          /{server}/g,
-                          guilds.find((g) => g.id === selectedGuildId)?.name || "Koharu Server"
-                        )}
-                      </div>
-                      <div className="text-xs text-neutral-200 whitespace-pre-wrap">
-                        {(guildConfig.verification?.embedDescription || "서버의 원활한 이용과 보안을 위해 아래 인증 수단을 진행해 주세요.").replace(
-                          /{server}/g,
-                          guilds.find((g) => g.id === selectedGuildId)?.name || "Koharu Server"
-                        )}
-                      </div>
-                      {guildConfig.verification?.showRoleSummary !== false && (
-                        <div className="text-xs text-neutral-300 space-y-1">
-                          {(guildConfig.verification?.methods?.length ? guildConfig.verification.methods : ["button"]).map((m: string) => (
-                            <div key={m}>
-                              • <strong className="text-white">{m}</strong> →{" "}
-                              <span className="rounded bg-[#5865F2]/25 px-1.5 py-0.5 text-[#c9cdfb]">
-                                @{guildConfig.verification?.roleMappings?.[m] || "역할 미지정"}
-                              </span>
+                    {(() => {
+                      const methods: string[] = guildConfig.verification?.methods?.length ? guildConfig.verification.methods : ["phone", "email"];
+                      const firstRoleId = methods.map((m) => guildConfig.verification?.roleMappings?.[m]).find(Boolean);
+                      const matchedRole = guildRoles.find((r) => r.id === firstRoleId);
+                      const roleLabel = matchedRole ? `@${matchedRole.name}` : firstRoleId ? `@${firstRoleId}` : "@유저";
+                      const serverName = guilds.find((g) => g.id === selectedGuildId)?.name || "KCS - Koharu Coding Server";
+                      const title = (guildConfig.verification?.embedTitle || "{server} 서버 공식 멤버 인증").replace(/{server}/g, serverName);
+                      const desc = (
+                        guildConfig.verification?.embedDescription ||
+                        "서버의 원활한 이용과 보안을 위해 인증을 완료해 주세요.\n아래 인증 수단 중 하나를 선택하여 진행하시면 인증 역할({role})이 자동 부여됩니다."
+                      )
+                        .replace(/{server}/g, serverName)
+                        .replace(/{role}/g, roleLabel);
+
+                      return (
+                        <div
+                          className="rounded-lg bg-[#2b2d31] p-4 space-y-3 border-l-4"
+                          style={{ borderLeftColor: guildConfig.verification?.embedColor || "#5865F2" }}
+                        >
+                          <div className="flex items-center gap-2 text-base font-bold text-white">
+                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-indigo-500/30 text-[11px] text-indigo-200">✦</span>
+                            <span>{title}</span>
+                          </div>
+                          <div className="text-xs text-neutral-200 whitespace-pre-wrap leading-relaxed">{desc}</div>
+                          {guildConfig.verification?.showRoleSummary === true && (
+                            <div className="text-xs text-neutral-300 space-y-1">
+                              {methods.map((m: string) => (
+                                <div key={m}>
+                                  • <strong className="text-white">{m}</strong> →{" "}
+                                  <span className="rounded bg-[#5865F2]/25 px-1.5 py-0.5 text-[#c9cdfb]">
+                                    @{guildConfig.verification?.roleMappings?.[m] || "역할 미지정"}
+                                  </span>
+                                </div>
+                              ))}
                             </div>
-                          ))}
+                          )}
+                          {guildConfig.verification?.embedImageUrl && (
+                            <img
+                              src={guildConfig.verification.embedImageUrl}
+                              alt="Embed Banner"
+                              className="w-full max-h-40 object-cover rounded-md border border-white/10"
+                            />
+                          )}
+                          {guildConfig.verification?.embedFooter && (
+                            <div className="border-l-2 border-neutral-500 pl-2 text-[11px] text-neutral-400">
+                              {guildConfig.verification.embedFooter}
+                            </div>
+                          )}
+                          <div className="flex flex-wrap gap-2 pt-2 border-t border-white/10">
+                            {methods.map((m: string) => (
+                              <span key={m} className="inline-flex items-center gap-1.5 rounded bg-[#383a40] border border-white/10 px-3 py-1.5 text-[11px] font-semibold text-neutral-100">
+                                {m === "phone" ? "📱 휴대폰 인증 (Sendwich)" : m === "email" ? "✉️ 이메일 인증" : m === "captcha" ? "🔐 캡챠 인증" : "✅ 간편 인증"}
+                              </span>
+                            ))}
+                          </div>
                         </div>
-                      )}
-                      {guildConfig.verification?.embedImageUrl && (
-                        <img
-                          src={guildConfig.verification.embedImageUrl}
-                          alt="Embed Banner"
-                          className="w-full max-h-40 object-cover rounded-md border border-white/10"
-                        />
-                      )}
-                      {guildConfig.verification?.embedFooter && (
-                        <div className="border-l-2 border-neutral-500 pl-2 text-[11px] text-neutral-400">
-                          {guildConfig.verification.embedFooter}
-                        </div>
-                      )}
-                      <div className="flex flex-wrap gap-2 pt-2 border-t border-white/10">
-                        {(guildConfig.verification?.methods?.length ? guildConfig.verification.methods : ["button"]).map((m: string) => (
-                          <span key={m} className="rounded bg-[#5865F2] px-3 py-1 text-[11px] font-semibold text-white">
-                            {m === "phone" ? "휴대폰 인증" : m === "email" ? "이메일 인증" : m === "captcha" ? "캡챠 인증" : "간편 인증"}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                      );
+                    })()}
                   </div>
                 </div>
               </div>
@@ -1184,7 +1293,7 @@ export default function SoraDashboard() {
                     저장 + 채널에 티켓 임베드 전송
                   </button>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                   <div>
                     <label className="block text-neutral-400 mb-1">티켓 패널 채널 ID</label>
                     <input
@@ -1193,6 +1302,16 @@ export default function SoraDashboard() {
                       value={guildConfig.tickets?.channelId || ""}
                       onChange={(e) => setGuildConfig({ ...guildConfig, tickets: { ...guildConfig.tickets, channelId: e.target.value } })}
                       className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-neutral-400 mb-1">기존 티켓 메시지 ID (수정 시)</label>
+                    <input
+                      type="text"
+                      placeholder="비우면 새로 전송"
+                      value={guildConfig.tickets?.messageId ?? ""}
+                      onChange={(e) => setGuildConfig({ ...guildConfig, tickets: { ...guildConfig.tickets, messageId: e.target.value } })}
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white font-mono"
                     />
                   </div>
                   <div>
