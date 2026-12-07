@@ -77,6 +77,14 @@ export default function SoraDashboard() {
   const [newShopItem, setNewShopItem] = useState({ name: "", price: 500, description: "", roleId: "" });
   const [newWiki, setNewWiki] = useState({ slug: "", title: "", category: "일반", content: "" });
   const [auditFilter, setAuditFilter] = useState("");
+  const [customEmbed, setCustomEmbed] = useState({
+    channelId: "",
+    title: "서버 공지사항",
+    description: "전달할 공지 내용을 여기에 작성하세요.",
+    color: "#5865F2",
+    footer: "",
+    imageUrl: "",
+  });
 
   useEffect(() => {
     fetch("/api/guilds")
@@ -243,6 +251,16 @@ export default function SoraDashboard() {
               <span className="truncate">{item.label}</span>
             </button>
           ))}
+          <Link
+            href={selectedGuildId ? `/docs?guild=${selectedGuildId}` : "/docs"}
+            className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 hover:bg-indigo-500/20 transition mt-2"
+          >
+            <span className="flex items-center gap-2">
+              <FileText className="h-4 w-4 shrink-0" />
+              <span>Notion 독스 열기</span>
+            </span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
         </nav>
 
         <div className="border-t border-white/[0.06] pt-4 space-y-1.5 text-xs">
@@ -1668,6 +1686,132 @@ export default function SoraDashboard() {
           {/* TAB 7: COMMUNITY / VOICE HUB / WIKI CRUD / BACKUPS */}
           {user && guildConfig && activeTab === "community" && (
             <div className="space-y-6">
+              {/* Notion Docs Launcher + Custom Embed Builder */}
+              <div className="rounded-2xl border border-indigo-500/30 bg-gradient-to-r from-indigo-500/15 via-purple-500/10 to-[#12141c] p-6 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-base font-bold text-white">Sora Notion 스타일 독스 워크스페이스</h2>
+                  <p className="text-xs text-neutral-300 mt-1">
+                    계층형 하위 페이지, / 블록 에디터, 체크리스트, 백링크, 버전 히스토리 복원, 공개 공유 링크, Discord 채널 전송까지 지원합니다.
+                  </p>
+                </div>
+                <Link
+                  href={`/docs?guild=${selectedGuildId}`}
+                  className="rounded-xl bg-[#5865F2] hover:bg-[#4752c4] px-4 py-2.5 text-xs font-bold text-white transition"
+                >
+                  Notion 독스 워크스페이스 열기 →
+                </Link>
+              </div>
+
+              {/* Custom Embed Builder & Instant Sender */}
+              <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-base font-bold text-white">커스텀 공지 임베드 빌더 (즉시 전송)</h2>
+                    <p className="text-xs text-neutral-400">원하는 채널에 자유롭게 공지/안내 임베드를 작성해서 바로 보냅니다.</p>
+                  </div>
+                  <button
+                    onClick={async () => {
+                      if (!customEmbed.channelId.trim()) {
+                        setSaveMsg({ ok: false, text: "전송할 채널을 선택하거나 ID를 입력하세요." });
+                        return;
+                      }
+                      setSaving(true);
+                      try {
+                        const res = await fetch(`/api/guilds/${selectedGuildId}/publish-doc`, {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ channelId: customEmbed.channelId.trim(), customEmbed }),
+                        });
+                        const json = await res.json();
+                        setSaveMsg({ ok: Boolean(json.success), text: json.message || json.error });
+                      } catch (e: any) {
+                        setSaveMsg({ ok: false, text: e.message });
+                      } finally {
+                        setSaving(false);
+                      }
+                    }}
+                    disabled={saving}
+                    className="rounded-xl bg-[#5865F2] hover:bg-[#4752c4] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                  >
+                    채널에 커스텀 임베드 전송
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div>
+                    <label className="block text-neutral-400 mb-1">대상 채널</label>
+                    {guildChannels.length > 0 ? (
+                      <select
+                        value={customEmbed.channelId}
+                        onChange={(e) => setCustomEmbed({ ...customEmbed, channelId: e.target.value })}
+                        className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                      >
+                        <option value="">채널 선택...</option>
+                        {guildChannels.map((c) => (
+                          <option key={c.id} value={c.id}>#{c.name}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        placeholder="채널 ID"
+                        value={customEmbed.channelId}
+                        onChange={(e) => setCustomEmbed({ ...customEmbed, channelId: e.target.value })}
+                        className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                      />
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-neutral-400 mb-1">임베드 제목</label>
+                    <input
+                      type="text"
+                      value={customEmbed.title}
+                      onChange={(e) => setCustomEmbed({ ...customEmbed, title: e.target.value })}
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-neutral-400 mb-1">강조 색상</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={customEmbed.color}
+                        onChange={(e) => setCustomEmbed({ ...customEmbed, color: e.target.value })}
+                        className="h-9 w-11 rounded border border-white/[0.08] bg-[#10121a] cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        value={customEmbed.color}
+                        onChange={(e) => setCustomEmbed({ ...customEmbed, color: e.target.value })}
+                        className="flex-1 rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white font-mono"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <textarea
+                  rows={3}
+                  placeholder="임베드 본문 (Markdown 지원)"
+                  value={customEmbed.description}
+                  onChange={(e) => setCustomEmbed({ ...customEmbed, description: e.target.value })}
+                  className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-xs text-white"
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <input
+                    type="text"
+                    placeholder="하단 안내 문구 (선택)"
+                    value={customEmbed.footer}
+                    onChange={(e) => setCustomEmbed({ ...customEmbed, footer: e.target.value })}
+                    className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="배너 이미지 URL (선택)"
+                    value={customEmbed.imageUrl}
+                    onChange={(e) => setCustomEmbed({ ...customEmbed, imageUrl: e.target.value })}
+                    className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                  />
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
                   <div className="flex items-center justify-between">
