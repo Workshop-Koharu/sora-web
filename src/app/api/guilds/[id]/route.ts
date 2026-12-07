@@ -87,6 +87,14 @@ function getDefaultConfig(guildId: string) {
       supportUrl: "https://sora.koharu.live/server",
     },
     operationalHistory: [],
+    voiceHub: {
+      enabled: false,
+      lobbyChannelId: "",
+      nameTemplate: "{user}의 음성방",
+    },
+    confessionChannelId: "",
+    rolePanels: [],
+    backups: [],
   };
 }
 

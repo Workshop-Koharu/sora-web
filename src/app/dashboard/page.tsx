@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 
 type Lang = "ko" | "en" | "ja";
-type TabId = "overview" | "verify" | "greet" | "tickets" | "logging" | "leveling" | "audit";
+type TabId = "overview" | "verify" | "greet" | "tickets" | "logging" | "leveling" | "community" | "audit";
 
 const LOG_EVENTS = [
   { key: "messageDelete", label: "메시지 삭제" },
@@ -151,6 +151,7 @@ export default function SoraDashboard() {
             { id: "tickets", label: "1:1 문의 티켓", icon: MessageSquare },
             { id: "logging", label: "개별 로그 (18종)", icon: Activity },
             { id: "leveling", label: "레벨링 · 포인트 경제", icon: Award },
+            { id: "community", label: "음성방 · 대나무숲 · 백업", icon: Settings },
             { id: "audit", label: "감사 로그 & 이력", icon: FileText },
           ].map((item) => (
             <button
@@ -711,6 +712,87 @@ export default function SoraDashboard() {
                       }
                       className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
                     />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {user && guildConfig && activeTab === "community" && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-base font-bold text-white">임시 음성방 (Voice Hub)</h2>
+                    <button
+                      onClick={() =>
+                        setGuildConfig({
+                          ...guildConfig,
+                          voiceHub: { ...guildConfig.voiceHub, enabled: !guildConfig.voiceHub?.enabled },
+                        })
+                      }
+                      className={`rounded-lg px-3 py-1 text-xs font-bold ${
+                        guildConfig.voiceHub?.enabled ? "bg-emerald-500/20 text-emerald-300" : "bg-white/[0.06] text-neutral-400"
+                      }`}
+                    >
+                      {guildConfig.voiceHub?.enabled ? "ON" : "OFF"}
+                    </button>
+                  </div>
+                  <div className="space-y-3 text-xs">
+                    <div>
+                      <label className="block text-neutral-400 mb-1">방 만들기 로비 음성 채널 ID</label>
+                      <input
+                        type="text"
+                        value={guildConfig.voiceHub?.lobbyChannelId || ""}
+                        onChange={(e) =>
+                          setGuildConfig({
+                            ...guildConfig,
+                            voiceHub: { ...guildConfig.voiceHub, lobbyChannelId: e.target.value },
+                          })
+                        }
+                        className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-neutral-400 mb-1">방 이름 템플릿 ({"{user}"} 치환)</label>
+                      <input
+                        type="text"
+                        value={guildConfig.voiceHub?.nameTemplate || "{user}의 음성방"}
+                        onChange={(e) =>
+                          setGuildConfig({
+                            ...guildConfig,
+                            voiceHub: { ...guildConfig.voiceHub, nameTemplate: e.target.value },
+                          })
+                        }
+                        className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-white/[0.08] bg-[#12141c] p-6 space-y-4">
+                  <h2 className="text-base font-bold text-white">익명 대나무숲 (/익명전송)</h2>
+                  <div className="text-xs">
+                    <label className="block text-neutral-400 mb-1">익명 메시지 전송 채널 ID</label>
+                    <input
+                      type="text"
+                      placeholder="비워두면 명령어 실행 채널에 전송"
+                      value={guildConfig.confessionChannelId || ""}
+                      onChange={(e) => setGuildConfig({ ...guildConfig, confessionChannelId: e.target.value })}
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#10121a] px-3 py-2 text-white"
+                    />
+                  </div>
+                  <h3 className="text-sm font-bold text-white pt-2">서버 백업 스냅샷 ({guildConfig.backups?.length || 0}개)</h3>
+                  <div className="space-y-1.5 text-xs">
+                    {(guildConfig.backups || []).slice(0, 4).map((b: any) => (
+                      <div key={b.id} className="rounded-lg border border-white/[0.06] bg-[#161923] px-3 py-2 flex justify-between">
+                        <span className="font-mono text-indigo-400">{b.id}</span>
+                        <span className="text-neutral-400">채널 {b.channelCount} / 역할 {b.roleCount}</span>
+                      </div>
+                    ))}
+                    {(!guildConfig.backups || guildConfig.backups.length === 0) && (
+                      <div className="text-neutral-500">디스코드에서 `/서버백업 생성` 을 실행하세요.</div>
+                    )}
                   </div>
                 </div>
               </div>
