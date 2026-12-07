@@ -95,6 +95,10 @@ function getDefaultConfig(guildId: string) {
     confessionChannelId: "",
     rolePanels: [],
     backups: [],
+    autoResponders: [],
+    scheduledAnnouncements: [],
+    bannedWords: [],
+    bannedWordAction: "delete",
   };
 }
 
